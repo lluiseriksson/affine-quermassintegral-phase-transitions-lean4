@@ -1,0 +1,7 @@
+name = "affine_quermass"
+version = "1.0.0"
+defaultTargets = ["AffineQuermass"]
+
+[[lean_lib]]
+name = "AffineQuermass"
+moreLeanArgs = ["-DwarningAsError=true"]

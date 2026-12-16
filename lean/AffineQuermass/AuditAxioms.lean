@@ -1,0 +1,16 @@
+import AffineQuermass.Theorems
+
+#print axioms AffineQuermass.affine_invariance_m1_dual
+#print axioms AffineQuermass.affine_invariance_m1_primal
+#print axioms AffineQuermass.kmu_strict_decreasing
+#print axioms AffineQuermass.dual_b1_telescoping_bound
+#print axioms AffineQuermass.dual_b1_mu_decay
+#print axioms AffineQuermass.primal_degree4_gap_identity
+#print axioms AffineQuermass.dual_degree4_gap_identity
+#print axioms AffineQuermass.rk_strict_am_gm_bound
+#print axioms AffineQuermass.primal_step_certificate_identity
+#print axioms AffineQuermass.primal_step_certificate_nonneg
+#print axioms AffineQuermass.dual_transition_n9_m3_beats_m2
+#print axioms AffineQuermass.dual_transition_n9_exact_mu
+#print axioms AffineQuermass.star_body_n4_eps50_violation
+#print axioms AffineQuermass.multi_ellipsoid_collapse_all_M

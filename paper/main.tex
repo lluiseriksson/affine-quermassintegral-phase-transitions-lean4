@@ -1,0 +1,842 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Sharp Thresholds, Spectral Phase Transitions, and Multi-Subspace Collapse for Dual and Primal Lp-Moment Affine Quermassintegral Inequalities},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Orth}{\mathrm{O}}
+\newcommand{\Grass}{G}
+\newcommand{\Rad}{\mathcal{R}}
+\newcommand{\Harm}{\mathcal{H}}
+\newcommand{\poch}[2]{(#1)_{#2}}
+
+\title{Sharp Thresholds, Spectral Phase Transitions, and Multi-Subspace Collapse for Dual and Primal $L_p$-Moment Affine Quermassintegral Inequalities}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We investigate the Alexandrov-Fenchel monotonicity problem for Gardner's dual $L_p$-moment affine quermassintegrals (Gardner, \emph{Adv.\ Math.}\ 2007, eq.\ (41), $0 < p \le n$) alongside its primal counterpart for Lutwak's affine quermassintegrals and their $L_p$-moment generalizations (Lutwak 1988; Gardner 2006, Problem 9.5; Milman and Yehudayoff, \emph{J.\ Amer.\ Math.\ Soc.}\ 2023, Conjecture 1.6, $-n \le p < 0$).
+Using an exact closed-form Pochhammer formula for the spherical Radon eigenvalue $\mu_{n,k,2m}$ on even spherical harmonics $\Harm_{2m}(S^{n-1})$, together with a multi-ellipsoid star-body construction, we establish five all-dimension results across every $n \ge 3$ and every pair of subspace dimensions $1 \le b < a \le n-1$:
+(1) a unified second-variation law around the Euclidean ball $B_2^n$ for both the dual and primal $L_p$-moment functionals, exhibiting exact affine-invariance cancellation at degree $2$ ($m=1$, $p = \pm n$) and strict monotonicity $k\mu_{n,k,2m} > (k+1)\mu_{n,k+1,2m}$;
+(2) a complete zero-gap phase transition for Gardner's dual inequality (41) at $j = n-1$ ($b=1$) in every dimension $n \ge 3$ and every $2 \le a \le n-1$: the inequality holds for all bounded Borel sets if and only if $0 < p \le a$ (Gardner 2007, Theorem 7.4), and fails for smooth origin-symmetric strictly convex bodies arbitrarily close to $B_2^n$ for every $p \in (a, n]$, with an explicit constructive harmonic degree $2m(a,p)$;
+(3) a complete all-dimension refutation and zero-infimum collapse of Gardner's dual inequality (41) at $p = n$ for every $n \ge 3$ and every pair $1 \le b < a \le n-1$ over origin-symmetric star bodies (and hence bounded Borel sets), via unions $C_{M,\varepsilon} = \bigcup_{r=1}^M E_r(\varepsilon)$ of $M \ge 2$ thin ellipsoids achieving $\lim_{\varepsilon \to 0^+} \widetilde{M}_{a,n}(C_{M,\varepsilon})/\widetilde{M}_{b,n}(C_{M,\varepsilon}) = M^{-(a-b)/(abn)} < 1$, complemented by a closed-form elementary rational certificate at $n=4, b=2, a=3, p=4, \varepsilon = 1/50$;
+(4) smooth origin-symmetric strictly convex counterexamples to Gardner's dual inequality (41) for interior pairs $2 \le b < a \le n-1$ starting at $n=5$ ($p_{\mathrm{dual}}^{\mathrm{loc}}(5,2,3;2) = 203/43 < 5$), together with proved higher-harmonic degree transitions $m^*(n,b,a) = 2 \to 3 \to 4 \to 5 \to 6$ as $n$ increases (explicitly at $n=9, (b,a)=(2,3)$, where degree $6$ strictly outperforms degree $4$ with $4433/849 < 53/10 < 1969/369$) and a finite dimension-free asymptotic threshold ($8123/1467$ at $m=6$ for $(2,3)$); and
+(5) a complete primal spectral phase boundary refuting Milman and Yehudayoff's Conjecture 1.6 on the entire non-empty interval $-n \le p < -q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a;2)$ whenever $n > (b+2)(a+2)-2$, an algebraic proof that degree $4$ ($m=2$) is uniquely optimal over all $m \ge 2$ for every $(n,b,a)$ in the primal setting, and an exact fourth-order stability analysis at the boundary $n=10, (b,a)=(1,2)$ showing that both quadratic and cubic variations vanish identically while the quartic coefficient equals $+46621/12649824 > 0$.
+All algebraic identities, universal polynomial certificates, rational bounds, and witness evaluations are independently verified by a zero-float symbolic verifier, 60-digit arbitrary-precision quadrature, adversarial test suites, and 14 machine-checked theorems in pure-Init Lean 4.36.0.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+\subsection{Historical Context and Precise Problem Statements}
+
+For an integer $n \ge 3$ and $k \in \{1,\dots,n\}$, let $\kappa_k := \vol_k(B_2^k) = \pi^{k/2}/\Gamma(k/2+1)$ denote the volume of the $k$-dimensional Euclidean unit ball, and let $\Grass(n,k)$ denote the Grassmannian of $k$-dimensional linear subspaces of $\R^n$ equipped with its unique $\Orth(n)$-invariant Haar probability measure $\nu_{n,k}$.
+In the classical Brunn-Minkowski theory, Kubota's formula expresses the quermassintegrals of a convex body $K \subset \R^n$ as $L_1$-averages of projection volumes over $\Grass(n,k)$, and the Alexandrov-Fenchel inequalities yield a complete monotone chain across $k = 1,\dots,n$ \cite{Schneider2014}.
+To obtain $\SL(n)$-invariant analogues, Lutwak \cite{Lutwak1988} replaced the $L_1$-average by the critical $L_{-n}$-average, defining the \emph{affine quermassintegrals} $\Phi_{n-k}(K)$, whose $\SL(n)$-invariance was proved by Grinberg \cite{Grinberg1991}.
+More generally, Milman and Yehudayoff \cite{MilmanYehudayoff2023} introduced the \emph{primal $L_p$-moment affine quermassintegrals} for a convex body $K \subset \R^n$ with nonempty interior and $p < 0$:
+\begin{equation}\label{eq:primal-def}
+\Phi_{n-k,p}(K) := \frac{\kappa_n}{\kappa_k} \left( \int_{\Grass(n,k)} \vol_k(K \mid S)^p \, d\nu_{n,k}(S) \right)^{1/p} \quad (1 \le k \le n-1),
+\qquad \Phi_{0,p}(K) := \vol_n(K),
+\end{equation}
+where $K \mid S$ denotes the orthogonal projection of $K$ onto $S$.
+In the dual Brunn-Minkowski theory, Gardner \cite{Gardner2007} introduced the \emph{dual $L_p$-moment affine quermassintegrals} for any bounded Borel set $C \subset \R^n$ with $\vol_n(C) > 0$ and $p > 0$:
+\begin{equation}\label{eq:dual-def}
+\widetilde{\Phi}_{n-k,p}(C) := \frac{\kappa_n}{\kappa_k} \left( \int_{\Grass(n,k)} \vol_k(C \cap S)^p \, d\nu_{n,k}(S) \right)^{1/p} \quad (1 \le k \le n-1),
+\qquad \widetilde{\Phi}_{0,p}(C) := \vol_n(C),
+\end{equation}
+where $\widetilde{\Phi}_{n-k,n}(C)$ is $\SL(n)$-invariant by Grinberg \cite{Grinberg1991} and Gardner \cite[Theorem 7.2]{Gardner2007}.
+
+To unify notation and expose the dependence on the subspace dimension $k$, define the normalized functionals
+\begin{equation}\label{eq:M-def}
+\begin{aligned}
+M_{k,p}(K) &:= \left(\frac{\Phi_{n-k,p}(K)}{\kappa_n}\right)^{1/k} = \left( \int_{\Grass(n,k)} \left(\frac{\vol_k(K \mid S)}{\kappa_k}\right)^p d\nu_{n,k}(S) \right)^{\frac{1}{kp}}, \\
+\widetilde{M}_{k,p}(C) &:= \left(\frac{\widetilde{\Phi}_{n-k,p}(C)}{\kappa_n}\right)^{1/k} = \left( \int_{\Grass(n,k)} \left(\frac{\vol_k(C \cap S)}{\kappa_k}\right)^p d\nu_{n,k}(S) \right)^{\frac{1}{kp}},
+\end{aligned}
+\end{equation}
+for $1 \le k \le n-1$, together with $M_{n,p}(K) := (\vol_n(K)/\kappa_n)^{1/n}$ and $\widetilde{M}_{n,p}(C) := (\vol_n(C)/\kappa_n)^{1/n}$.
+Both normalizations satisfy $M_{k,p}(B_2^n) = \widetilde{M}_{k,p}(B_2^n) = 1$, and for any centered ellipsoid $E$ one has $M_{k,-n}(E) = \widetilde{M}_{k,n}(E) = (\vol_n(E)/\kappa_n)^{1/n}$ for all $k$.
+
+For integers $0 \le i < j \le n-1$, set $a := n - i$ and $b := n - j$, so that $1 \le b < a \le n$.
+Then the two mirrored Alexandrov-Fenchel monotonicity problems recorded in Gardner's \emph{Geometric Tomography} Update v3.0 \cite[pp.\ 48-49]{GardnerUpdate2026} take the following equivalent forms:
+\begin{itemize}[leftmargin=1.8em]
+\item \textbf{Dual Problem (Gardner \cite[eq.\ (41), p.\ 379]{Gardner2007}):}
+For $0 < p \le n$ and $1 \le b < a \le n$, when does
+\begin{equation}\label{eq:dual-conj}
+\kappa_n^j\,\widetilde{\Phi}_{i,p}(C)^{n-j} \ge \kappa_n^i\,\widetilde{\Phi}_{j,p}(C)^{n-i}
+\quad \Longleftrightarrow \quad
+\widetilde{M}_{a,p}(C) \ge \widetilde{M}_{b,p}(C)
+\end{equation}
+hold for all bounded Borel sets (respectively, origin-symmetric star bodies, or origin-symmetric convex bodies) $C \subset \R^n$?
+\item \textbf{Primal Problem (Lutwak \cite{Lutwak1988}; Gardner \cite[Problem 9.5]{Gardner2006}; Schneider \cite[(9.56)]{Schneider2014}; Milman-Yehudayoff \cite[Conjecture 1.6]{MilmanYehudayoff2023}):}
+For $-n \le p < 0$ and $1 \le b < a \le n$, when does
+\begin{equation}\label{eq:primal-conj}
+\kappa_n^j\,\Phi_{i,p}(K)^{n-j} \le \kappa_n^i\,\Phi_{j,p}(K)^{n-i}
+\quad \Longleftrightarrow \quad
+M_{a,p}(K) \le M_{b,p}(K)
+\end{equation}
+hold for all convex bodies $K \subset \R^n$?
+\end{itemize}
+
+Prior to the present work, the known status of \eqref{eq:dual-conj} and \eqref{eq:primal-conj} was markedly asymmetric and left large parameter regimes open:
+\begin{itemize}[leftmargin=1.8em]
+\item In the dual setting \eqref{eq:dual-conj}, Gardner \cite[Theorem 7.4]{Gardner2007} proved \eqref{eq:dual-conj} with full equality characterization for all bounded Borel sets whenever $0 < p \le a$ (which settles $a = n$, i.e., $i = 0$, completely).
+On the negative side, Gardner \cite[Theorem 7.7]{Gardner2007} disproved \eqref{eq:dual-conj} only at the single endpoint $(b=1, p=n)$ for $2 \le a \le n-1$.
+Every parameter choice with $a < p \le n$ and $(b,p) \neq (1,n)$ remained open, including the entire interval $a < p < n$ at $b = 1$ and all interior pairs $2 \le b < a \le n-1$ at $p = n$.
+\item In the primal setting \eqref{eq:primal-conj}, Milman and Yehudayoff \cite[Theorems 1.2 and 1.5]{MilmanYehudayoff2023} settled $a = n$ for all $-n \le p < 0$ and proved \eqref{eq:primal-conj} whenever $-a \le p < 0$, leaving $-n \le p < -a$ open as Conjecture 1.6.
+Recently, Chen, Li, and Wang \cite{ChenLiWang2026} disproved the critical endpoint $p = -n$ for $1 \le b < a \le n-1$ whenever $n > (b+2)(a+2)-2$ via degree-$4$ spherical harmonic perturbations of $B_2^n$, while proving \eqref{eq:primal-conj} in dimension $n=3$.
+They did not treat $p \in (-n, -a)$, higher spherical harmonic degrees $2m \ge 6$, or the dual problem \eqref{eq:dual-conj}.
+\end{itemize}
+
+\subsection{Statement of Main Results}
+
+For $x \in \R$ and $m \in \N$, let $\poch{x}{m} := \prod_{j=0}^{m-1} (x+j)$ denote the rising factorial (Pochhammer symbol), with $\poch{x}{0} = 1$.
+For $n \ge 3$, $1 \le k \le n$, and $m \ge 1$, define the rational constant
+\begin{equation}\label{eq:mu-formula}
+\mu_{n,k,2m} := \frac{\poch{\frac{n-k}{2}}{m}\,\poch{\frac{1}{2}}{m}}{\poch{\frac{k}{2}}{m}\,\poch{\frac{n-1}{2}}{m}}.
+\end{equation}
+Let $\Rad_k : L^2(S^{n-1}, \sigma_{n-1}) \to L^2(\Grass(n,k), \nu_{n,k})$ denote the spherical $k$-plane Radon transform $(\Rad_k f)(S) := \int_{S^{k-1}(S)} f(v)\,d\sigma_S(v)$, where $S^{k-1}(S) := S^{n-1} \cap S$ carries its normalized uniform probability measure $\sigma_S$.
+Let $\Harm_{2m}(S^{n-1})$ denote the space of even spherical harmonics of degree $2m$ on $S^{n-1}$.
+
+\begin{theorem}[Exact Spherical Radon Eigenvalue and Unified Second Variation]\label{thm:spectral}
+Let $n \ge 3$, $1 \le k \le n$, and $m \ge 1$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+\item For every $Y \in \Harm_{2m}(S^{n-1})$, one has $\Rad_k^* \Rad_k Y = \mu_{n,k,2m} Y$, and hence $\|\Rad_k Y\|_{L^2(\Grass(n,k))}^2 = \mu_{n,k,2m}\|Y\|_{L^2(S^{n-1})}^2$, with $\mu_{n,k,2m}$ given explicitly by \eqref{eq:mu-formula}.
+\item For every $n \ge 3$ and $m \ge 1$, the sequence $k \mapsto k\mu_{n,k,2m}$ is strictly decreasing on $\{1,\dots,n\}$:
+\begin{equation}\label{eq:kmu-dec}
+b\,\mu_{n,b,2m} > a\,\mu_{n,a,2m} \qquad \text{for all } 1 \le b < a \le n.
+\end{equation}
+\item Let $Y \in \Harm_{2m}(S^{n-1})$ satisfy $\|Y\|_{L^2(S^{n-1})} = 1$.
+For sufficiently small $|t| > 0$, the star body $C_t$ with radial function $\rho_{C_t}(u) = 1 + tY(u)$ and the convex body $K_t$ with support function $h_{K_t}(u) = 1 + tY(u)$ are both origin-symmetric $C^\infty_+$ strictly convex bodies in $\R^n$, and satisfy, for all $1 \le k \le n$, $p > 0$, and $q > 0$,
+\begin{align}
+\log \widetilde{M}_{k,p}(C_t) &= t^2\,\widetilde{Q}_{n,k,2m}(p) + O(t^3), &
+\widetilde{Q}_{n,k,2m}(p) &:= \frac{k-1}{2} + \frac{p-1}{2}\,k\mu_{n,k,2m}, \label{eq:Q-dual} \\
+\log M_{k,-q}(K_t) &= t^2\,Q_{n,k,2m}(-q) + O(t^3), &
+Q_{n,k,2m}(-q) &:= -\frac{(k-1)(2m-1)(2m+n-1)}{2(n-1)} \nonumber \\
+& & &\phantom{:=} - \frac{q+1}{2}\,k\mu_{n,k,2m}. \label{eq:Q-primal}
+\end{align}
+At degree $2$ ($m = 1$), $\widetilde{Q}_{n,k,2}(n) = (n-1)/2$ and $Q_{n,k,2}(-n) = -(n+1)/2$ are independent of $k$, reflecting $\SL(n)$-invariance.
+\end{enumerate}
+\end{theorem}
+
+By \eqref{eq:kmu-dec}, for every $1 \le b < a \le n-1$ and $m \ge 2$ we may define the exact local critical exponents
+\begin{align}
+p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;m) &:= 1 + \frac{a-b}{b\,\mu_{n,b,2m} - a\,\mu_{n,a,2m}}, &
+p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a) &:= \inf_{m \ge 2} p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;m), \label{eq:p-dual-loc} \\
+q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a;m) &:= -1 + \frac{(a-b)(2m-1)(2m+n-1)}{(n-1)(b\,\mu_{n,b,2m} - a\,\mu_{n,a,2m})}, &
+q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a) &:= \inf_{m \ge 2} q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a;m). \label{eq:q-prim-loc}
+\end{align}
+Theorem~\ref{thm:spectral}(c) immediately implies that Gardner's dual inequality \eqref{eq:dual-conj} fails for origin-symmetric $C^\infty_+$ strictly convex bodies arbitrarily close to $B_2^n$ whenever $p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a) < p \le n$, and Milman and Yehudayoff's primal inequality \eqref{eq:primal-conj} fails for such bodies whenever $-n \le p < -q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a)$.
+
+\begin{theorem}[Complete Zero-Gap Phase Transition for Gardner's Dual Inequality at $j = n-1$]\label{thm:dual-b1}
+Let $n \ge 3$ and $2 \le a \le n-1$ (i.e., $1 \le i \le n-2$ and $j = n-1$, so $b = 1$).
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+\item For every $m \ge 1$, $\mu_{n,a,2m} < (2m+1)^{-1/2}$, and hence $p_{\mathrm{dual}}^{\mathrm{loc}}(n,1,a) = a$.
+\item For every $p \in (a, n]$ and every integer
+\begin{equation}\label{eq:m-constructive}
+m > \frac{1}{2}\left[\left(\frac{a(p-1)}{p-a}\right)^2 - 1\right],
+\end{equation}
+one has $p_{\mathrm{dual}}^{\mathrm{loc}}(n,1,a;m) < p$; consequently, for every $Y \in \Harm_{2m}(S^{n-1}) \setminus \{0\}$ and sufficiently small $|t| > 0$, the origin-symmetric $C^\infty_+$ strictly convex body $C_t$ with radial function $1 + tY$ satisfies $\widetilde{M}_{a,p}(C_t) < \widetilde{M}_{1,p}(C_t)$.
+\end{enumerate}
+Combined with Gardner \cite[Theorem 7.4]{Gardner2007}, for $(b,a) = (1,a)$ the dual inequality \eqref{eq:dual-conj} holds for all bounded Borel sets (and for all origin-symmetric $C^\infty_+$ convex bodies) if and only if $0 < p \le a$.
+\end{theorem}
+
+\begin{theorem}[All-Dimension Refutation and Zero-Infimum Collapse of Dual Inequality at $p = n$]\label{thm:star-collapse}
+Let $n \ge 3$ and $1 \le b < a \le n-1$.
+Fix any integer $M \ge 2$ and any $M$ pairwise distinct $b$-dimensional subspaces $V_1,\dots,V_M \in \Grass(n,b)$.
+For $\varepsilon \in (0,1)$, define the thin ellipsoids
+\[
+E_r(\varepsilon) := \bigl\{x \in \R^n : \|P_{V_r} x\|_2^2 + \varepsilon^{-2}\|P_{V_r^\perp} x\|_2^2 \le 1\bigr\} \qquad (r=1,\dots,M)
+\]
+and the origin-symmetric star body $C_{M,\varepsilon} := \bigcup_{r=1}^M E_r(\varepsilon)$.
+Write $I_k(C) := \int_{\Grass(n,k)} (\vol_k(C \cap S)/\kappa_k)^n\,d\nu_{n,k}(S)$. Then:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+\item $\lim_{\varepsilon \to 0^+} \varepsilon^{-b(n-b)} I_b(C_{M,\varepsilon}) = M$ and
+$\lim_{\varepsilon \to 0^+} \varepsilon^{-a(n-b)} I_a(C_{M,\varepsilon}) = M$.
+\item Consequently,
+\begin{equation}\label{eq:M-collapse}
+\lim_{\varepsilon \to 0^+} \frac{\widetilde{M}_{a,n}(C_{M,\varepsilon})}{\widetilde{M}_{b,n}(C_{M,\varepsilon})} = M^{-\frac{a-b}{abn}} < 1.
+\end{equation}
+In particular, at $p = n$, Gardner's dual inequality \eqref{eq:dual-conj} fails for every $n \ge 3$ and every pair $1 \le b < a \le n-1$ already for $M = 2$, and the infimum of $\widetilde{M}_{a,n}(C)/\widetilde{M}_{b,n}(C)$ over origin-symmetric star bodies (and hence over bounded Borel sets) is $0$: no isomorphic constant exists.
+\item Explicitly, in dimension $n = 4$ for $(b,a) = (2,3)$, choosing orthogonal $2$-planes $V_1 = \R^2 \times \{0\}$, $V_2 = \{0\} \times \R^2$, and $\varepsilon = 1/50$, the two-ellipsoid star body $C_{2,1/50} = E_1(1/50) \cup E_2(1/50)$ satisfies the closed-form bounds
+\begin{equation}\label{eq:n4-cert}
+\begin{aligned}
+\frac{I_2(C_{2,1/50})}{(1/50)^4} &\ge \frac{2\bigl(1 - \frac{1}{50}\arctan 50\bigr)}{1 + 50^{-2}} > \frac{4840}{2501} > \frac{19}{10}, \\
+\frac{I_3(C_{2,1/50})}{(1/50)^6} &\le 2 + \frac{16/50}{1 + 50^{-2}} + \frac{24\ln 50}{50^2(1 - 50^{-4})} < \frac{4913066}{2083333} < \frac{12}{5},
+\end{aligned}
+\end{equation}
+whence
+\[
+\left(\frac{I_3(C_{2,1/50})}{\varepsilon^6}\right)^2 < \frac{144}{25} < \frac{6859}{1000} < \left(\frac{I_2(C_{2,1/50})}{\varepsilon^4}\right)^3,
+\]
+and thus $\widetilde{M}_{3,4}(C_{2,1/50}) < \widetilde{M}_{2,4}(C_{2,1/50})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Interior Smooth Convex Refutation and Higher-Harmonic Degree Transitions in Dual Eq.\ (41)]\label{thm:dual-interior}
+Let $n \ge 4$ and $2 \le b < a \le n-1$, and put $D(n,b,a) := (n+2)(n+4) - (b+2)(a+2) > 0$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+\item At degree $4$ ($m = 2$), the dual local critical exponent has the exact closed form
+\begin{equation}\label{eq:p-dual-m2}
+p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;2) = \frac{(n+2)\bigl((n-2)(b+2)(a+2) + 3n + 12\bigr)}{3\,D(n,b,a)},
+\end{equation}
+with exact gap
+\begin{equation}\label{eq:p-dual-m2-gap}
+n - p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;2) = \frac{(n-1)(n+4)\bigl(3n + 6 - (b+2)(a+2)\bigr)}{3\,D(n,b,a)}.
+\end{equation}
+Hence $p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;2) < n$ if and only if $3n + 6 > (b+2)(a+2)$, refuting Gardner's dual inequality \eqref{eq:dual-conj} for origin-symmetric $C^\infty_+$ strictly convex bodies on $(p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;2), n]$.
+In particular, for $(b,a) = (2,3)$, smooth convex counterexamples already appear at $n = 5$ with $p_{\mathrm{dual}}^{\mathrm{loc}}(5,2,3;2) = 203/43 < 5$.
+\item Unlike the primal problem, higher harmonic degrees $2m \ge 6$ strictly improve upon degree $4$ in high dimensions.
+For $(b,a) = (2,3)$, degrees $4$ and $6$ tie at $n = 8$ ($p_{\mathrm{dual}}^{\mathrm{loc}}(8,2,3;2) = p_{\mathrm{dual}}^{\mathrm{loc}}(8,2,3;3) = 26/5$), while at $n = 9$ degree $6$ strictly beats degree $4$:
+\[
+p_{\mathrm{dual}}^{\mathrm{loc}}(9,2,3;3) = \frac{4433}{849} < \frac{53}{10} < \frac{1969}{369} = p_{\mathrm{dual}}^{\mathrm{loc}}(9,2,3;2).
+\]
+As $n$ grows further, the optimal degree climbs to $m^* = 4$ at $n = 20$ ($40196/7421$) and $m^* = 5$ at $n = 40$ ($14487060/2637937$).
+\item For fixed $2 \le b < a$, the local threshold converges to a finite dimension-free limit as $n \to \infty$:
+\begin{equation}\label{eq:p-dual-inf}
+p_{\mathrm{dual}}^{\infty}(b,a) := \lim_{n \to \infty} p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a)
+= \inf_{m \ge 2} \left(1 + \frac{a-b}{b\,\frac{\poch{1/2}{m}}{\poch{b/2}{m}} - a\,\frac{\poch{1/2}{m}}{\poch{a/2}{m}}}\right).
+\end{equation}
+For $(b,a) = (2,3)$, this infimum is uniquely attained over all $m \ge 2$ at $m = 6$ (degree $12$), yielding $p_{\mathrm{dual}}^{\infty}(2,3) = 8123/1467 \approx 5.53715$ (whereas degree $4$ gives $23/3 \approx 7.66667$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete Primal Spectral Phase Boundary, Universal Degree-4 Optimality, and Boundary Stability at $n=10$]\label{thm:primal}
+Let $n \ge 3$ and $1 \le b < a \le n-1$, with $D(n,b,a) = (n+2)(n+4) - (b+2)(a+2) > 0$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+\item \textbf{Universal degree-$4$ optimality:} For every $n \ge 3$, every $1 \le b < a \le n-1$, and every $m \ge 2$, one has
+\begin{equation}\label{eq:primal-m2-opt}
+q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a; m+1) > q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a; m),
+\end{equation}
+and therefore $q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a) = q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a; 2)$ uniquely across all even spherical harmonic degrees.
+\item \textbf{Exact primal phase boundary:} The exact local critical exponent is
+\begin{equation}\label{eq:q-prim-m2}
+q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a) = \frac{(n+2)\bigl((n+2)(b+2)(a+2) - (n+4)\bigr)}{D(n,b,a)},
+\end{equation}
+with exact gap
+\begin{equation}\label{eq:q-prim-m2-gap}
+n - q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a) = \frac{(n+1)(n+4)\bigl(n - ((b+2)(a+2) - 2)\bigr)}{D(n,b,a)}.
+\end{equation}
+Whenever $n > (b+2)(a+2) - 2$, Milman and Yehudayoff's Conjecture 1.6 \eqref{eq:primal-conj} fails for origin-symmetric $C^\infty_+$ convex bodies arbitrarily close to $B_2^n$ across the entire non-empty interval
+\[
+-n \le p < -q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a).
+\]
+For fixed $1 \le b < a$, as $n \to \infty$ the threshold converges to the finite dimension-free limit
+\[
+\lim_{n \to \infty} \bigl(-q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a)\bigr) = 1 - (b+2)(a+2)
+\]
+(for instance, $-11$ for $(b,a)=(1,2)$, so Conjecture 1.6 fails in high dimensions for every $p < -11$).
+\item \textbf{Boundary fourth-order stability at $n = 10$:} At the critical boundary $n = 10, (b,a) = (1,2)$ where $q_{\mathrm{prim}}^{\mathrm{loc}}(10,1,2) = 10$, along the zonal degree-$4$ family $K_t$ with support function $h_t(u) = 1 + t P_4^{(10)}(u_1)$, writing $I_k^{\mathrm{pr}}(K_t) := \int_{\Grass(10,k)} (\vol_k(K_t \mid S)/\kappa_k)^{-10}\,d\nu_{10,k}(S)$, both the quadratic ($O(t^2)$) and cubic ($O(t^3)$) variations of $\frac{1}{2}\log I_2^{\mathrm{pr}}(K_t) - \log I_1^{\mathrm{pr}}(K_t)$ vanish identically, while the quartic coefficient is strictly positive:
+\begin{equation}\label{eq:n10-quartic}
+\frac{1}{2}\log I_2^{\mathrm{pr}}(K_t) - \log I_1^{\mathrm{pr}}(K_t) = \frac{46621}{12649824}\,t^4 + O(t^5),
+\end{equation}
+so $\log M_{2,-10}(K_t) - \log M_{1,-10}(K_t) = -\frac{46621}{126498240}\,t^4 + O(t^5) < 0$ for small $|t| > 0$ (confirming strict local validity of \eqref{eq:primal-conj}).
+Moreover, adding an arbitrary second-order degree-$6$ mode $s\,t^2 P_6^{(10)}(u_1)$ yields the strictly positive definite quadratic form $\frac{16}{5577}s^2 + \frac{512}{155727}s + \frac{46621}{12649824} > 0$ for all $s \in \R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime ($1 \le b < a \le n-1$) & Domain Class & Status & Reference / Result \\
+\midrule
+Dual \eqref{eq:dual-conj}, $0 < p \le a$ (incl.\ $a=n$) & Bounded Borel & True & Gardner \cite[Thm.\ 7.4]{Gardner2007} \\
+Dual \eqref{eq:dual-conj}, $b = 1$, $a < p \le n$ & $C^\infty_+$ sym.\ convex & \textbf{False (exact)} & \textbf{Thm.~\ref{thm:dual-b1}} (zero gap) \\
+Dual \eqref{eq:dual-conj}, all $b < a$, $p = n$ & Sym.\ star / Borel & \textbf{False ($\inf = 0$)} & \textbf{Thm.~\ref{thm:star-collapse}} (all $n \ge 3$) \\
+Dual \eqref{eq:dual-conj}, $b \ge 2$, $p_{\mathrm{dual}}^{\mathrm{loc}} < p \le n$ & $C^\infty_+$ sym.\ convex & \textbf{False ($n \ge 5$)} & \textbf{Thm.~\ref{thm:dual-interior}} ($m^* \ge 2$) \\
+Dual \eqref{eq:dual-conj}, $b \ge 2$, $a < p \le p_{\mathrm{dual}}^{\mathrm{loc}}$ & Convex bodies & Open & e.g.\ $n=4,(2,3),p=4$ \\
+\midrule
+Primal \eqref{eq:primal-conj}, $-a \le p < 0$ (incl.\ $a=n$) & Convex bodies & True & Milman-Yehudayoff \cite{MilmanYehudayoff2023} \\
+Primal \eqref{eq:primal-conj}, $n=3$, $p=-3$ & Convex bodies & True & Chen-Li-Wang \cite{ChenLiWang2026} \\
+Primal \eqref{eq:primal-conj}, $-n \le p < -q_{\mathrm{prim}}^{\mathrm{loc}}$ & $C^\infty_+$ sym.\ convex & \textbf{False (all $p$)} & \textbf{Thm.~\ref{thm:primal}} ($m^* = 2$ unique) \\
+Primal \eqref{eq:primal-conj}, $-q_{\mathrm{prim}}^{\mathrm{loc}} \le p < -a$ & Convex bodies & Open & e.g.\ $4 \le n \le 10$, $p=-n$ \\
+\bottomrule
+\end{tabular}
+\caption{Complete phase-diagram overview for Gardner's dual inequality \eqref{eq:dual-conj} and the Lutwak-Gardner-Milman-Yehudayoff primal inequality \eqref{eq:primal-conj}. Remaining open regions are stated explicitly.}
+\label{tab:overview}
+\end{table}
+
+\begin{remark}[Scope and Remaining Open Questions]
+Table~\ref{tab:overview} summarizes our complete classification together with the remaining open regions.
+For Gardner's dual problem \eqref{eq:dual-conj} over bounded Borel sets or star bodies, the critical affine case $p = n$ is now completely settled in all dimensions $n \ge 3$ and for all pairs $(i,j)$, and the endpoint line $j = n-1$ ($b=1$) is completely settled with zero gap for all $0 < p \le n$ even within smooth convex bodies.
+Two natural global questions remain open: (i) for convex bodies and $2 \le b < a \le n-1$, whether \eqref{eq:dual-conj} holds or fails in the intermediate range $a < p \le p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a)$ (in particular at $n=4, b=2, a=3, p=4$, where our star-body counterexample $C_{2,1/50}$ is non-convex and all tested zonal and bi-disk convex bodies satisfy $\widetilde{M}_{3,4} > \widetilde{M}_{2,4}$); and (ii) in the primal problem \eqref{eq:primal-conj}, whether global non-local convex counterexamples exist for $4 \le n \le 10$ at $p = -n$ or in the range $-q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a) \le p < -a$.
+\end{remark}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:spectral}}{Theorem 1.1}: Exact Radon Eigenvalue and Unified Second Variation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectral}]
+\textbf{Part (a).}
+Because the transform $\Rad_k : L^2(S^{n-1}) \to L^2(\Grass(n,k))$ is $\Orth(n)$-equivariant and $\Harm_{2m}(S^{n-1})$ is an irreducible representation of $\Orth(n)$ (with odd harmonics lying in $\ker \Rad_k$), Schur's lemma implies that $\Rad_k^* \Rad_k$ acts on $\Harm_{2m}(S^{n-1})$ as multiplication by a single nonnegative scalar $\mu_{n,k,2m}$.
+For $k = 1$, $(\Rad_1 Y)(\R u) = \frac{1}{2}(Y(u) + Y(-u)) = Y(u)$ for even $Y$, giving $\mu_{n,1,2m} = 1$, which agrees with \eqref{eq:mu-formula}.
+For $k = n$, $\Rad_n Y = \int_{S^{n-1}} Y\,d\sigma_{n-1} = 0$, giving $\mu_{n,n,2m} = 0$, which agrees with \eqref{eq:mu-formula} since $\poch{0}{m} = 0$ for $m \ge 1$.
+
+Now let $2 \le k \le n-1$, and let $Y(u) = P_{2m}^{(n)}(\langle u, e_1 \rangle)$ be the zonal harmonic of degree $2m$ normalized by $P_{2m}^{(n)}(1) = 1$, namely $P_{2m}^{(n)}(t) = C_{2m}^{(\lambda)}(t)/C_{2m}^{(\lambda)}(1)$ where $\lambda = (n-2)/2$.
+Evaluating $(\Rad_k^* \Rad_k Y)(e_1) = \mu_{n,k,2m} Y(e_1) = \mu_{n,k,2m}$ gives the average of $Y(v) = P_{2m}^{(n)}(\langle v, e_1 \rangle)$ as $S$ ranges uniformly over $\{S \in \Grass(n,k) : e_1 \in S\}$ and $v$ ranges uniformly over $S^{k-1}(S)$.
+By $\Orth(n)$-invariance, the inner product $t = \langle v, e_1 \rangle$ has the distribution of the first coordinate of a uniform random vector on $S^{k-1}$, whose probability density on $[-1,1]$ is proportional to $(1-t^2)^{(k-3)/2}$.
+Hence
+\begin{equation}\label{eq:mu-integral}
+\mu_{n,k,2m} = \frac{\int_{-1}^1 P_{2m}^{(n)}(t)\,(1-t^2)^{\frac{k-3}{2}}\,dt}{\int_{-1}^1 (1-t^2)^{\frac{k-3}{2}}\,dt}.
+\end{equation}
+Recall the classical terminating hypergeometric representation of the normalized even Gegenbauer polynomial \cite[18.5.10]{DLMF}:
+\begin{equation}\label{eq:geg-2F1}
+P_{2m}^{(n)}(t) = {}_2F_1\!\left(-m,\, m + \frac{n-2}{2};\, \frac{n-1}{2};\, 1 - t^2\right)
+= \sum_{j=0}^{m} \frac{\poch{-m}{j}\,\poch{m + \frac{n-2}{2}}{j}}{\poch{\frac{n-1}{2}}{j}\,j!}\,(1-t^2)^j.
+\end{equation}
+Using the Beta integral ratio
+\[
+\frac{\int_{-1}^1 (1-t^2)^{j + \frac{k-3}{2}}\,dt}{\int_{-1}^1 (1-t^2)^{\frac{k-3}{2}}\,dt}
+= \frac{B\!\left(\frac{1}{2}, j + \frac{k-1}{2}\right)}{B\!\left(\frac{1}{2}, \frac{k-1}{2}\right)}
+= \frac{\poch{\frac{k-1}{2}}{j}}{\poch{\frac{k}{2}}{j}},
+\]
+termwise integration of \eqref{eq:geg-2F1} in \eqref{eq:mu-integral} yields
+\[
+\mu_{n,k,2m} = {}_3F_2\!\left(\begin{matrix} -m,\; m + \frac{n-2}{2},\; \frac{k-1}{2} \\ \frac{n-1}{2},\; \frac{k}{2} \end{matrix};\; 1\right).
+\]
+This terminating ${}_3F_2(1)$ series is $1$-balanced (Saalschutzian), because with $\alpha = m + \frac{n-2}{2}$, $\beta = \frac{k-1}{2}$, and $\gamma = \frac{n-1}{2}$, we have $1 + \alpha + \beta - \gamma - m = \frac{k}{2}$.
+Applying the Pfaff-Saalschutz summation theorem \cite[Theorem 2.2.6]{AndrewsAskeyRoy1999},
+\[
+\mu_{n,k,2m} = \frac{\poch{\gamma - \alpha}{m}\,\poch{\gamma - \beta}{m}}{\poch{\gamma}{m}\,\poch{\gamma - \alpha - \beta}{m}}
+= \frac{\poch{\frac{1}{2} - m}{m}\,\poch{\frac{n-k}{2}}{m}}{\poch{\frac{n-1}{2}}{m}\,\poch{1 - \frac{k}{2} - m}{m}}.
+\]
+Using the reflection identity $\poch{1 - x - m}{m} = (-1)^m \poch{x}{m}$ for $x = \frac{1}{2}$ and $x = \frac{k}{2}$, the two factors of $(-1)^m$ cancel identically and yield \eqref{eq:mu-formula}.
+
+\medskip
+\noindent\textbf{Part (b).}
+It suffices to prove $(k+1)\mu_{n,k+1,2m} < k\mu_{n,k,2m}$ for $1 \le k \le n-1$.
+If $k+1 = n$, then $\mu_{n,n,2m} = 0 < k\mu_{n,k,2m}$.
+If $k+1 < n$, then cancelling the common factor $\poch{1/2}{m}/\poch{(n-1)/2}{m} > 0$ gives
+\[
+\frac{(k+1)\mu_{n,k+1,2m}}{k\mu_{n,k,2m}}
+= \frac{k+1}{k}\,\frac{\poch{\frac{n-k-1}{2}}{m}\,\poch{\frac{k}{2}}{m}}{\poch{\frac{n-k}{2}}{m}\,\poch{\frac{k+1}{2}}{m}}
+= \frac{n-k-1}{n-k} \prod_{j=1}^{m-1} \frac{n-k-1+2j}{n-k+2j}\,\frac{k+2j}{k+1+2j} < 1,
+\]
+since every factor is strictly less than $1$.
+
+\medskip
+\noindent\textbf{Part (c).}
+Let $Y \in \Harm_{2m}(S^{n-1})$ with $\|Y\|_{L^2(S^{n-1})} = 1$; note $\int_{S^{n-1}} Y\,d\sigma_{n-1} = 0$ and $Y(-u) = Y(u)$.
+For the primal body $K_t$, $h_t = 1 + tY$ is smooth, even, and satisfies $\nabla^2_{S^{n-1}} h_t + h_t g_{S^{n-1}} = g_{S^{n-1}} + t(\nabla^2_{S^{n-1}} Y + Y g_{S^{n-1}}) \succ 0$ on $S^{n-1}$ for $|t|$ small, so $K_t$ is an origin-symmetric $C^\infty_+$ strictly convex body \cite[Section 2.5]{Schneider2014}.
+For the dual body $C_t$ with radial function $\rho_t = 1 + tY$, define the smooth even function $\varphi_t := \rho_t^{-1} = 1 - tY + O(t^2)$ in $C^2(S^{n-1})$; then $\nabla^2_{S^{n-1}} \varphi_t + \varphi_t g_{S^{n-1}} = g_{S^{n-1}} + O(|t|) \succ 0$ on $S^{n-1}$ for small $|t|$, so $\varphi_t$ is the support function of an origin-symmetric $C^\infty_+$ strictly convex body $L_t$, and its polar body $L_t^\circ$ is an origin-symmetric $C^\infty_+$ strictly convex body whose radial function is $\rho_{L_t^\circ} = \varphi_t^{-1} = \rho_t$, whence $C_t = L_t^\circ$.
+
+\emph{Dual expansion \eqref{eq:Q-dual}:}
+For $1 \le k \le n$ and $S \in \Grass(n,k)$, the polar volume formula gives
+\[
+\frac{\vol_k(C_t \cap S)}{\kappa_k} = \int_{S^{k-1}(S)} (1 + tY(v))^k\,d\sigma_S(v)
+= 1 + t\,A_1(S) + t^2\,A_2(S) + O(t^3),
+\]
+uniformly in $S \in \Grass(n,k)$, where $A_1(S) = k(\Rad_k Y)(S)$ and $A_2(S) = \frac{k(k-1)}{2}\int_{S^{k-1}(S)} Y(v)^2\,d\sigma_S(v)$.
+For any $p > 0$ and $|t| < (2\|Y\|_\infty)^{-1}$, uniform Taylor expansion gives
+\[
+\left(\frac{\vol_k(C_t \cap S)}{\kappa_k}\right)^p
+= 1 + p t A_1(S) + t^2\left(p A_2(S) + \frac{p(p-1)}{2} A_1(S)^2\right) + O(t^3).
+\]
+Integrating over $S \in \Grass(n,k)$ with respect to $\nu_{n,k}$ and using $\Orth(n)$-invariance gives $\int A_1 = k\int_{S^{n-1}} Y = 0$, $\int A_2 = \frac{k(k-1)}{2}\int_{S^{n-1}} Y^2 = \frac{k(k-1)}{2}$, and $\int A_1^2 = k^2 \mu_{n,k,2m}$ by Part (a).
+Taking $\frac{1}{kp}\log(\cdot)$ yields \eqref{eq:Q-dual}.
+
+\emph{Primal expansion \eqref{eq:Q-primal}:}
+For $k = 1$ and $S = \R u \in \Grass(n,1)$, we have $\vol_1(K_t \mid \R u)/\kappa_1 = \frac{1}{2}(h_t(u) + h_t(-u)) = 1 + tY(u)$, whose $-q$-th power integrates to $1 + \frac{q(q+1)}{2}t^2 + O(t^3)$, yielding $-\frac{1}{q}\log(\cdots) = -\frac{q+1}{2}t^2 + O(t^3)$ in agreement with \eqref{eq:Q-primal} (since $\mu_{n,1,2m} = 1$).
+For $2 \le k \le n$ and $S \in \Grass(n,k)$, the projection $K_t \mid S$ has support function $h_{K_t \mid S} = 1 + t g_S$ on $S^{k-1}(S)$, where $g_S := Y|_{S^{k-1}(S)}$.
+By the mixed-volume expansion on $\R^k$ \cite[Section 5.1]{Schneider2014} and Hilbert's second-variation formula for the volume functional on $S^{k-1}(S)$,
+\begin{align*}
+\frac{\vol_k(K_t \mid S)}{\kappa_k}
+&= 1 + t\,k(\Rad_k Y)(S) \\
+&\phantom{=} + t^2\,\frac{k}{2}\int_{S^{k-1}(S)} \Bigl((k-1)g_S^2 - |\nabla_{S^{k-1}(S)} g_S|^2\Bigr)\,d\sigma_S + O(t^3),
+\end{align*}
+uniformly over $S \in \Grass(n,k)$ since $Y \in C^\infty(S^{n-1})$.
+For each $u \in S^{n-1}$ and $S \in \Grass(n,k)$ containing $u$, $\nabla_{S^{k-1}(S)} g_S(u)$ is the orthogonal projection of $\nabla_{S^{n-1}} Y(u) \in u^\perp$ onto the $(k-1)$-dimensional tangent space $T_u S^{k-1}(S) \subset u^\perp$.
+Averaging over all $S \ni u$ gives $\frac{k-1}{n-1}|\nabla_{S^{n-1}} Y(u)|^2$.
+Integrating over $u \in S^{n-1}$ and using the Laplace-Beltrami eigenvalue $-\Delta_{S^{n-1}} Y = 2m(2m+n-2)Y$ gives
+\begin{align*}
+\int_{\Grass(n,k)}\int_{S^{k-1}(S)} |\nabla_{S^{k-1}(S)} g_S|^2\,d\sigma_S\,d\nu_{n,k}(S)
+&= \frac{k-1}{n-1}\int_{S^{n-1}} |\nabla_{S^{n-1}} Y|^2\,d\sigma_{n-1} \\
+&= \frac{k-1}{n-1}\cdot 2m(2m+n-2).
+\end{align*}
+Noting that $1 - \frac{2m(2m+n-2)}{n-1} = -\frac{(2m-1)(2m+n-1)}{n-1}$, raising to the power $-q$ ($q > 0$), integrating over $\Grass(n,k)$, and applying $-\frac{1}{kq}\log(\cdot)$ yields \eqref{eq:Q-primal}.
+
+Finally, at $m = 1$, \eqref{eq:mu-formula} gives $\mu_{n,k,2} = \frac{n-k}{k(n-1)}$, whence $\widetilde{Q}_{n,k,2}(n) = \frac{k-1}{2} + \frac{n-1}{2}\cdot\frac{n-k}{n-1} = \frac{n-1}{2}$ and $Q_{n,k,2}(-n) = -\frac{(k-1)(n+1)}{2(n-1)} - \frac{n+1}{2}\cdot\frac{n-k}{n-1} = -\frac{n+1}{2}$.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:dual-b1}}{Theorem 1.2}: Zero-Gap Phase Transition at \texorpdfstring{$j = n-1$}{j = n-1}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual-b1}]
+Let $n \ge 3$, $2 \le a \le n-1$, and $m \ge 1$.
+In \eqref{eq:mu-formula}, since $n - a \le n - 1$ and $2 \le a$, we have $\poch{(n-a)/2}{m} \le \poch{(n-1)/2}{m}$ and $\poch{a/2}{m} \ge \poch{1}{m} = m!$, so
+\[
+\mu_{n,a,2m} \le \frac{\poch{1/2}{m}}{m!} = \prod_{j=1}^{m} \frac{2j-1}{2j}.
+\]
+Squaring this product and using $(2j)^2 = 4j^2 > 4j^2 - 1 = (2j-1)(2j+1)$ for every $j \ge 1$ yields the telescoping bound
+\[
+\mu_{n,a,2m}^2 \le \prod_{j=1}^{m} \frac{(2j-1)^2}{(2j)^2} < \prod_{j=1}^{m} \frac{2j-1}{2j+1} = \frac{1}{2m+1}.
+\]
+Hence $0 < \mu_{n,a,2m} < (2m+1)^{-1/2}$ for all $m \ge 1$.
+Because $\mu_{n,1,2m} = 1$, we obtain from \eqref{eq:p-dual-loc} that
+\[
+a < p_{\mathrm{dual}}^{\mathrm{loc}}(n,1,a;m) = 1 + \frac{a-1}{1 - a\mu_{n,a,2m}} \xrightarrow[m \to \infty]{} 1 + (a-1) = a,
+\]
+proving Part (a).
+
+For Part (b), let $p \in (a,n]$ and choose any integer $m$ satisfying \eqref{eq:m-constructive}.
+Then $2m + 1 > \bigl(\frac{a(p-1)}{p-a}\bigr)^2$, which implies
+\[
+a\,\mu_{n,a,2m} < \frac{a}{\sqrt{2m+1}} < \frac{p-a}{p-1} < 1.
+\]
+Rearranging gives $1 - a\mu_{n,a,2m} > \frac{a-1}{p-1}$, and hence $p_{\mathrm{dual}}^{\mathrm{loc}}(n,1,a;m) = 1 + \frac{a-1}{1 - a\mu_{n,a,2m}} < p$.
+Equivalently, $\widetilde{Q}_{n,a,2m}(p) < \widetilde{Q}_{n,1,2m}(p)$, so by Theorem~\ref{thm:spectral}(c), $\widetilde{M}_{a,p}(C_t) < \widetilde{M}_{1,p}(C_t)$ for all sufficiently small $|t| > 0$.
+Since Gardner \cite[Theorem 7.4]{Gardner2007} establishes \eqref{eq:dual-conj} for all bounded Borel sets when $0 < p \le a$, the threshold $p = a$ is exact with zero gap.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:star-collapse}}{Theorem 1.3}: Multi-Subspace Star-Body Collapse at \texorpdfstring{$p = n$}{p = n}}
+
+\subsection{General All-Dimension Concentration and Collapse}
+
+Fix $n \ge 3$, $1 \le b < a \le n-1$, and $M \ge 2$ pairwise distinct $b$-dimensional subspaces $V_1,\dots,V_M \in \Grass(n,b)$.
+For $k \in \{b, a\}$ and $r \in \{1,\dots,M\}$, define the normalized section volume of the thin ellipsoid $E_r(\varepsilon)$ on $S \in \Grass(n,k)$:
+\[
+f_{r,k}(S;\varepsilon) := \frac{\vol_k(E_r(\varepsilon) \cap S)}{\kappa_k}.
+\]
+
+\begin{lemma}[Determinant Representation and Concentration of $f_{r,k}^n$]\label{lem:concentration}
+Let $k \in \{b, a\}$ and $r \in \{1,\dots,M\}$, and set $\mathcal{Z}_r^{(k)} := \{S \in \Grass(n,k) : V_r \subseteq S\}$.
+Define the probability measure on $\Grass(n,k)$ by
+\[
+d\mu_{\varepsilon}^{(r,k)}(S) := \varepsilon^{-k(n-b)}\,f_{r,k}(S;\varepsilon)^n\,d\nu_{n,k}(S).
+\]
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+\item For every $\varepsilon \in (0,1)$, $\mu_{\varepsilon}^{(r,k)}$ is a probability measure on $\Grass(n,k)$: $\mu_{\varepsilon}^{(r,k)}(\Grass(n,k)) = 1$.
+\item Setting $d := \min(b, n-k)$, let $0 \le \sigma_1(S) \le \dots \le \sigma_d(S) \le 1$ denote the singular values of the restricted orthogonal projection $P_{V_r}|_{S^\perp} : S^\perp \to V_r$ (ignoring zero singular values when $b \neq n-k$). Then
+\begin{equation}\label{eq:det-ellipsoid}
+f_{r,k}(S;\varepsilon) = \varepsilon^{k-b} \prod_{j=1}^{d} \bigl(1 + (\varepsilon^{-2} - 1)\sigma_j(S)^2\bigr)^{-1/2}.
+\end{equation}
+\item As $\varepsilon \to 0^+$, $\mu_{\varepsilon}^{(r,k)}$ converges weakly on $\Grass(n,k)$ to the normalized $\Orth(V_r^\perp)$-invariant Haar probability measure $\nu_{\mathcal{Z}_r^{(k)}}$ supported on the compact submanifold $\mathcal{Z}_r^{(k)} \cong \Grass(n-b, k-b)$ (in particular, $\nu_{\mathcal{Z}_r^{(b)}} = \delta_{V_r}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Part (a).}
+Because $E_r(\varepsilon)$ is an image of $B_2^n$ under a linear map of determinant $\varepsilon^{n-b}$, $\SL(n)$-invariance of $\widetilde{\Phi}_{n-k,n}$ \cite{Grinberg1991,Gardner2007} yields $\int_{\Grass(n,k)} f_{r,k}(S;\varepsilon)^n\,d\nu_{n,k}(S) = (\vol_n(E_r(\varepsilon))/\kappa_n)^k = \varepsilon^{k(n-b)}$.
+
+\textbf{Part (b).}
+On $S \in \Grass(n,k)$, the defining quadratic form of $E_r(\varepsilon) \cap S$ is $\langle x, (I_S + (\varepsilon^{-2}-1) P_S P_{V_r^\perp} P_S) x \rangle$, so $f_{r,k}(S;\varepsilon) = \det(I_S + (\varepsilon^{-2}-1)P_S P_{V_r^\perp} P_S)^{-1/2}$.
+By Grassmann's dimension formula, $\dim(S \cap V_r^\perp) \ge k - b$, contributing at least $k - b$ eigenvalues equal to $1$ to $P_S P_{V_r^\perp} P_S$ (each yielding a factor $\varepsilon$).
+The remaining eigenvalues of $P_S P_{V_r^\perp} P_S$ are the squared singular values of $P_{V_r^\perp}|_S$ on $S \ominus (S \cap V_r^\perp)$, whose nonzero values coincide with the squared singular values of $P_{V_r}|_{S^\perp}$ by the CS decomposition of an orthogonal matrix; at most $d = \min(b, n-k)$ of them can be nonzero, giving \eqref{eq:det-ellipsoid}.
+
+\textbf{Part (c).}
+By the Jacobi (MANOVA) singular-value law for a $(n-k)\times b$ subblock of a Haar-random orthogonal matrix in $\Orth(n)$ \cite[Theorem 3.3.4]{Muirhead1982} (noting that $b \le k$ ensures $n - b \ge n - k$, so both matrix-variate beta degree-of-freedom parameters are at least $d = \min(b, n-k)$), the squared singular values $0 \le u_1 \le \dots \le u_d \le 1$ ($u_j = \sigma_j^2$) have joint probability density
+\[
+g_{n,b,k}(u_1,\dots,u_d) = c_{n,b,k} \prod_{1 \le \alpha < \beta \le d} (u_\beta - u_\alpha) \prod_{j=1}^{d} u_j^{\frac{|k+b-n|-1}{2}} (1-u_j)^{\frac{k-b-1}{2}}.
+\]
+Note the exact identities $2d + |k+b-n| = n - k + b$ (verified in both cases $b \le n-k$ and $b > n-k$) and $d(d + |k+b-n|) = b(n-k)$.
+Fix any $\delta \in (0, 1/2)$, and consider the region $U_\delta^c := \{u_d \ge \delta^2\}$.
+Split $U_\delta^c$ according to how many coordinates $\ell \in \{0,\dots,d\}$ lie in $[1/2, 1]$:
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Case $\ell = 0$ (so $u_d \in [\delta^2, 1/2]$ and $1 - u_j \ge 1/2$ for all $j$):}
+Substitute $u_j = \varepsilon^2 t_j$ for $j = 1,\dots,d$.
+The Jacobian and powers of $\varepsilon$ contribute $\varepsilon^{2d + d(d-1) + d(|k+b-n|-1)} = \varepsilon^{b(n-k)}$, which combines with $\varepsilon^{(k-b)n}$ from \eqref{eq:det-ellipsoid} to cancel $\varepsilon^{-k(n-b)}$ identically.
+Using $\prod_{\alpha<\beta}(t_\beta - t_\alpha) \le \prod_{j=1}^d t_j^{j-1}$, $(1 - \varepsilon^2 t_j)^{(k-b-1)/2} \le 2^{1/2}$ (since $k - b \ge 0$), and $1 + (\varepsilon^{-2}-1)\varepsilon^2 t_j \ge \frac{1}{2}(1+t_j)$ for $\varepsilon \le 1/\sqrt{2}$, the integral over $\ell=0$ is bounded by a constant times
+\[
+\left(\prod_{j=1}^{d-1} \int_0^\infty \frac{t_j^{(j-1) + \frac{|k+b-n|-1}{2}}}{(1+t_j)^{n/2}}\,dt_j\right)
+\int_{\delta^2/\varepsilon^2}^{\infty} \frac{t_d^{(d-1) + \frac{|k+b-n|-1}{2}}}{(1+t_d)^{n/2}}\,dt_d.
+\]
+For every $j \in \{1,\dots,d\}$, the exponent at $0$ is at least $-1/2 > -1$, and the exponent at $\infty$ is at most
+\[
+(d-1) + \frac{|k+b-n|-1}{2} - \frac{n}{2} = \frac{(2d + |k+b-n|) - 3 - n}{2} = -\frac{k - b + 3}{2} \le -\frac{3}{2} < -1.
+\]
+Thus every factor for $j < d$ is finite, and the $j = d$ tail is $O\bigl((\varepsilon/\delta)^{k-b+1}\bigr) \to 0$.
+\item \emph{Case $\ell \ge 1$ ($u_1,\dots,u_{d-\ell} \in [0, 1/2)$ and $u_{d-\ell+1},\dots,u_d \in [1/2, 1]$):}
+For each $j > d-\ell$, we have $(1 + (\varepsilon^{-2}-1)u_j)^{-n/2} \le 2^{n/2} \varepsilon^n$, while $u_\beta - u_\alpha \le 1$ whenever $\beta > d-\ell$, and $\int_{1/2}^1 u^{\frac{|k+b-n|-1}{2}}(1-u)^{\frac{k-b-1}{2}}\,du < \infty$ (since $\frac{k-b-1}{2} \ge -\frac{1}{2} > -1$).
+Rescaling the remaining $d - \ell$ variables by $u_j = \varepsilon^2 t_j$ yields the total $\varepsilon$-exponent
+\[
+\ell n + (d-\ell)\bigl(d - \ell + |k+b-n|\bigr) - b(n-k)
+= \ell\bigl(n - 2d - |k+b-n| + \ell\bigr) = \ell(k - b + \ell) \ge \ell^2 \ge 1,
+\]
+with convergent $t_j$-integrals as in Case $\ell=0$ (and no $t_j$-integrals when $\ell = d$).
+\end{itemize}
+Therefore $\mu_\varepsilon^{(r,k)}(\{S : \sigma_d(S) \ge \delta\}) \to 0$ as $\varepsilon \to 0^+$ for every $\delta > 0$.
+Since $\{S \in \Grass(n,k) : \sigma_d(S) = 0\} = \mathcal{Z}_r^{(k)}$ is compact and each $\mu_\varepsilon^{(r,k)}$ is invariant under the subgroup $\Orth(V_r) \times \Orth(V_r^\perp) \subset \Orth(n)$, every weak-* cluster point of $\{\mu_\varepsilon^{(r,k)}\}$ is an $\Orth(V_r^\perp)$-invariant probability measure supported on $\mathcal{Z}_r^{(k)}$.
+Because $\Orth(V_r^\perp)$ acts transitively on $\mathcal{Z}_r^{(k)} \cong \Grass(n-b, k-b)$, uniqueness of Haar measure forces $\mu_\varepsilon^{(r,k)} \rightharpoonup \nu_{\mathcal{Z}_r^{(k)}}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:star-collapse}]
+\textbf{Parts (a) and (b).}
+By monotonicity and subadditivity of $\vol_k$,
+\begin{equation}\label{eq:sandwich}
+\max_{1 \le r \le M} f_{r,k}(S;\varepsilon)
+\le \frac{\vol_k(C_{M,\varepsilon} \cap S)}{\kappa_k}
+\le \sum_{r=1}^{M} f_{r,k}(S;\varepsilon).
+\end{equation}
+We show that for every pair $r \neq s$ in $\{1,\dots,M\}$, the cross-term satisfies
+\begin{equation}\label{eq:cross-zero}
+\lim_{\varepsilon \to 0^+} \varepsilon^{-k(n-b)} \int_{\Grass(n,k)} f_{r,k}(S;\varepsilon)^{n-1} f_{s,k}(S;\varepsilon)\,d\nu_{n,k}(S) = 0.
+\end{equation}
+Since $V_r \neq V_s$, the intersection $\mathcal{Z}_r^{(k)} \cap \mathcal{Z}_s^{(k)} = \{S \in \Grass(n,k) : V_r + V_s \subseteq S\}$ is either empty (always for $k = b$, and for $k = a$ when $\dim(V_r + V_s) > a$) or a closed proper submanifold of strictly smaller dimension inside $\mathcal{Z}_r^{(k)}$; in either case $\nu_{\mathcal{Z}_r^{(k)}}(\mathcal{Z}_r^{(k)} \cap \mathcal{Z}_s^{(k)}) = 0$.
+Given any $\eta > 0$, choose (by outer regularity on the compact metric space $\Grass(n,k)$) an open neighborhood $W \subset \Grass(n,k)$ of $\mathcal{Z}_r^{(k)} \cap \mathcal{Z}_s^{(k)}$ such that $\nu_{\mathcal{Z}_r^{(k)}}(\overline{W}) < \eta$.
+Because $\mathcal{Z}_r^{(k)} \setminus W$ and $\mathcal{Z}_s^{(k)} \setminus W$ are disjoint compact sets, there exists $\delta > 0$ such that every $S \in \Grass(n,k) \setminus W$ lies outside either $U_\delta(\mathcal{Z}_r^{(k)})$ or $U_\delta(\mathcal{Z}_s^{(k)})$.
+Splitting the integral in \eqref{eq:cross-zero} over $W$, $U_\delta(\mathcal{Z}_r^{(k)})^c$, and $U_\delta(\mathcal{Z}_s^{(k)})^c$ and applying Holder's inequality with exponents $\frac{n}{n-1}$ and $n$ together with Lemma~\ref{lem:concentration}(a) gives
+\[
+\varepsilon^{-k(n-b)} \int_{\Grass(n,k)} f_{r,k}^{n-1} f_{s,k}\,d\nu_{n,k}
+\le \mu_\varepsilon^{(r,k)}(\overline{W})^{\frac{n-1}{n}}
++ \mu_\varepsilon^{(r,k)}\bigl(U_\delta(\mathcal{Z}_r^{(k)})^c\bigr)^{\frac{n-1}{n}}
++ \mu_\varepsilon^{(s,k)}\bigl(U_\delta(\mathcal{Z}_s^{(k)})^c\bigr)^{\frac{1}{n}}.
+\]
+Letting $\varepsilon \to 0^+$ via Lemma~\ref{lem:concentration}(c) and the Portmanteau theorem yields $\limsup_{\varepsilon \to 0^+} (\cdots) \le \nu_{\mathcal{Z}_r^{(k)}}(\overline{W})^{\frac{n-1}{n}} < \eta^{\frac{n-1}{n}}$.
+Since $\eta > 0$ was arbitrary, \eqref{eq:cross-zero} holds.
+
+Now, for the upper bound in \eqref{eq:sandwich}, expand $(\sum_{q=1}^M f_{q,k})^n = \sum_{q=1}^M f_{q,k}^n + \sum_{\text{cross}}$.
+For any cross monomial $\prod_{q=1}^M f_{q,k}^{\alpha_q}$ with $\sum_{q=1}^M \alpha_q = n$ and at least two distinct indices $r \neq s$ having $\alpha_r \ge 1$ and $\alpha_s \ge 1$, write
+\[
+\prod_{q=1}^{M} f_{q,k}^{\alpha_q}
+= \bigl(f_{r,k}^{n-1} f_{s,k}\bigr)^{\frac{1}{n}} \cdot f_{r,k}^{\alpha_r - 1 + \frac{1}{n}} \cdot f_{s,k}^{\alpha_s - \frac{1}{n}} \cdot \prod_{q \neq r,s} f_{q,k}^{\alpha_q}.
+\]
+Here all exponents are nonnegative and the Holder weights $\frac{1}{n}, \frac{\alpha_r - 1 + 1/n}{n}, \frac{\alpha_s - 1/n}{n}$, and $\frac{\alpha_q}{n}$ ($q \neq r,s$) sum to $1$, so generalized Holder's inequality and Lemma~\ref{lem:concentration}(a) yield
+\[
+\varepsilon^{-k(n-b)} \int_{\Grass(n,k)} \prod_{q=1}^{M} f_{q,k}^{\alpha_q}\,d\nu_{n,k}
+\le \left(\varepsilon^{-k(n-b)} \int_{\Grass(n,k)} f_{r,k}^{n-1} f_{s,k}\,d\nu_{n,k}\right)^{1/n} \xrightarrow[\varepsilon \to 0^+]{} 0
+\]
+by \eqref{eq:cross-zero}.
+Hence Lemma~\ref{lem:concentration}(a) gives
+\[
+\limsup_{\varepsilon \to 0^+} \varepsilon^{-k(n-b)} I_k(C_{M,\varepsilon}) \le M.
+\]
+For the lower bound, given $\eta > 0$, choose an open set $W$ covering $\bigcup_{r \neq s}(\mathcal{Z}_r^{(k)} \cap \mathcal{Z}_s^{(k)})$ with $\nu_{\mathcal{Z}_r^{(k)}}(\overline{W}) < \eta$ for every $r$, and choose pairwise disjoint open neighborhoods $O_r \subset \Grass(n,k)$ of the disjoint compact sets $\mathcal{Z}_r^{(k)} \setminus W$.
+Then $\max_r f_{r,k}^n \ge \sum_{r=1}^M f_{r,k}^n \mathbf{1}_{O_r}$, so Lemma~\ref{lem:concentration}(c) and the Portmanteau theorem give
+\[
+\liminf_{\varepsilon \to 0^+} \varepsilon^{-k(n-b)} I_k(C_{M,\varepsilon}) \ge \sum_{r=1}^{M} \nu_{\mathcal{Z}_r^{(k)}}(O_r) \ge M(1 - \eta).
+\]
+Letting $\eta \to 0^+$ yields $\lim_{\varepsilon \to 0^+} \varepsilon^{-k(n-b)} I_k(C_{M,\varepsilon}) = M$ for both $k = b$ and $k = a$.
+Taking $1/(kn)$-th powers cancels $\varepsilon^{(n-b)/n}$ identically and yields
+\[
+\lim_{\varepsilon \to 0^+} \frac{\widetilde{M}_{a,n}(C_{M,\varepsilon})}{\widetilde{M}_{b,n}(C_{M,\varepsilon})}
+= \frac{M^{1/(an)}}{M^{1/(bn)}} = M^{-\frac{a-b}{abn}} < 1.
+\]
+Since $M \ge 2$ can be chosen arbitrarily large (as $\Grass(n,b)$ is infinite), the infimum over origin-symmetric star bodies is $0$.
+
+\medskip
+\noindent\textbf{Part (c) (Explicit Elementary Certificate at $n = 4, b = 2, a = 3, p = 4, \varepsilon = 1/50$).}
+Take $V_1 = \R^2 \times \{0\}$, $V_2 = \{0\} \times \R^2$ in $\R^4$, and $C_{2,\varepsilon} = E_1(\varepsilon) \cup E_2(\varepsilon)$ with $\varepsilon = 1/L$, $L = 50$.
+
+\emph{Lower bound on $I_2$:}
+By $\Orth(2) \times \Orth(2)$ invariance, the principal angles $0 \le \theta_1 \le \theta_2 \le \pi/2$ of a Haar-random $2$-plane $S \in \Grass(4,2)$ with $V_1$ have joint density $2(\cos^2\theta_1 - \cos^2\theta_2)$ on $0 \le \theta_1 \le \theta_2 \le \pi/2$ (since $\int_0^{\pi/2}\int_{\theta_1}^{\pi/2} (\cos^2\theta_1 - \cos^2\theta_2)\,d\theta_2\,d\theta_1 = 1/2$).
+Using $C_{2,\varepsilon} \supseteq E_1(\varepsilon)$ on $\{0 \le \theta_1 \le \theta_2 \le \pi/4\}$ and $C_{2,\varepsilon} \supseteq E_2(\varepsilon)$ on $\{\pi/4 \le \theta_1 \le \theta_2 \le \pi/2\}$ (which are disjoint up to measure zero and symmetric under $\theta_i \mapsto \pi/2 - \theta_i$), we obtain
+\[
+I_2(C_{2,\varepsilon}) \ge 4 \int_0^{\pi/4}\int_{\theta_1}^{\pi/4} (\cos^2\theta_1 - \cos^2\theta_2)
+\frac{d\theta_2\,d\theta_1}{(\cos^2\theta_1 + \varepsilon^{-2}\sin^2\theta_1)^2(\cos^2\theta_2 + \varepsilon^{-2}\sin^2\theta_2)^2}.
+\]
+Substituting $x_i = \tan\theta_i \in [0,1]$ and then $y_i = L x_i \in [0,L]$, all factors of $(1+x_i^2)$ cancel identically:
+\[
+\frac{I_2(C_{2,\varepsilon})}{\varepsilon^4}
+\ge 4 \int_0^L \int_{y_1}^L \frac{y_2^2 - y_1^2}{(1+y_1^2)^2(1+y_2^2)^2}\,dy_2\,dy_1
+= 2 \int_0^L \frac{(y^2 - 1)\arctan y + y}{(1+y^2)^2}\,dy,
+\]
+where the last equality uses the elementary primitives $\int_0^y (1+t^2)^{-2}\,dt = \frac{1}{2}(\arctan y + \frac{y}{1+y^2})$ and $\int_0^y t^2(1+t^2)^{-2}\,dt = \frac{1}{2}(\arctan y - \frac{y}{1+y^2})$.
+Direct differentiation verifies
+\[
+\frac{d}{dy}\left(2 - \frac{2y\arctan y}{1+y^2} - \frac{2}{1+y^2}\right) = \frac{2\bigl((y^2-1)\arctan y + y\bigr)}{(1+y^2)^2},
+\]
+so evaluating from $0$ to $L = 50$ gives
+\[
+\frac{I_2(C_{2,1/50})}{(1/50)^4} \ge \frac{2L(L - \arctan L)}{L^2 + 1} > \frac{2 \cdot 50(50 - 8/5)}{2501} = \frac{4840}{2501} > \frac{19}{10},
+\]
+since $\arctan 50 < \pi/2 < 11/7 < 8/5$ and $4840 \cdot 10 = 48400 > 47519 = 19 \cdot 2501$.
+
+\emph{Upper bound on $I_3$:}
+For $H = u^\perp \in \Grass(4,3)$, write $u = (\cos\phi\,w_1, \sin\phi\,w_2)$ with $w_1, w_2 \in S^1$.
+Then $u_0 := \sin^2\phi$ is uniform on $[0,1]$, and $f_{1,3}(H;\varepsilon) = \varepsilon/\sqrt{A(u_0)}$, $f_{2,3}(H;\varepsilon) = \varepsilon/\sqrt{B(u_0)}$, where $A(u) := u + (1-u)\varepsilon^{-2}$ and $B(u) := (1-u) + u\varepsilon^{-2}$.
+By subadditivity $f_{C,3} \le f_{1,3} + f_{2,3}$,
+\[
+I_3(C_{2,\varepsilon}) \le \varepsilon^4 \int_0^1 \Bigl(A^{-2} + B^{-2} + 6(AB)^{-1} + 4(A+B)(AB)^{-3/2}\Bigr)\,du.
+\]
+Here $\int_0^1 (A^{-2} + B^{-2})\,du = 2\varepsilon^2$, partial fractions give $\int_0^1 6(AB)^{-1}\,du = \frac{24\varepsilon^4 \ln(1/\varepsilon)}{1-\varepsilon^4}$, and writing $A+B = 1 + \varepsilon^{-2}$ together with $AB = P - Q(u-\frac{1}{2})^2$ (where $P = \frac{(1+\varepsilon^2)^2}{4\varepsilon^4}$ and $Q = \frac{(1-\varepsilon^2)^2}{\varepsilon^4}$) yields the exact primitive $\frac{d}{du}\bigl(\frac{u - 1/2}{P\sqrt{P - Q(u-1/2)^2}}\bigr) = (AB)^{-3/2}$, whence $\int_0^1 4(A+B)(AB)^{-3/2}\,du = \frac{16\varepsilon^3}{1+\varepsilon^2}$.
+Dividing by $\varepsilon^6$ gives the exact upper bound in \eqref{eq:n4-cert}.
+At $\varepsilon = 1/50$, since $e > 1 + 1 + \frac{1}{2} + \frac{1}{6} = \frac{8}{3}$ and $(8/3)^4 = 4096/81 > 50$, we have $\ln 50 < 4$, yielding
+\[
+\frac{I_3(C_{2,1/50})}{(1/50)^6} < 2 + \frac{800}{2501} + \frac{96 \cdot 2500}{50^4 - 1} = \frac{4913066}{2083333} < \frac{12}{5}.
+\]
+Consequently,
+\[
+\left(\frac{I_3(C_{2,1/50})}{(1/50)^6}\right)^2 < \frac{144}{25} = \frac{5760}{1000} < \frac{6859}{1000} = \left(\frac{19}{10}\right)^3 < \left(\frac{I_2(C_{2,1/50})}{(1/50)^4}\right)^3,
+\]
+and taking $24$-th roots gives $\widetilde{M}_{3,4}(C_{2,1/50}) < \widetilde{M}_{2,4}(C_{2,1/50})$.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:dual-interior}}{Theorem 1.4}: Interior Dual Thresholds and Degree Transitions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual-interior}]
+\textbf{Part (a).}
+At $m = 2$, formula \eqref{eq:mu-formula} evaluates to
+\[
+k\,\mu_{n,k,4} = \frac{3(n-k)(n-k+2)}{(k+2)(n-1)(n+1)}.
+\]
+Subtracting at $k = b$ and $k = a$ and factoring the numerator gives
+\begin{equation}\label{eq:diff-mu4}
+b\,\mu_{n,b,4} - a\,\mu_{n,a,4} = \frac{3(a-b)\,D(n,b,a)}{(a+2)(b+2)(n-1)(n+1)},
+\qquad D(n,b,a) = (n+2)(n+4) - (b+2)(a+2).
+\end{equation}
+Since $1 \le b < a \le n-1$, $(b+2)(a+2) \le n(n+1) < (n+2)(n+4)$, so $D(n,b,a) > 0$.
+Substituting \eqref{eq:diff-mu4} into \eqref{eq:p-dual-loc} gives
+\[
+p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;2)
+= 1 + \frac{(a+2)(b+2)(n-1)(n+1)}{3\,D(n,b,a)}
+= \frac{(n+2)\bigl((n-2)(b+2)(a+2) + 3n + 12\bigr)}{3\,D(n,b,a)}.
+\]
+Subtracting from $n$ gives the exact polynomial identity
+\[
+3\,D(n,b,a)\,\bigl(n - p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;2)\bigr)
+= (n-1)(n+4)\bigl(3n + 6 - (b+2)(a+2)\bigr),
+\]
+establishing \eqref{eq:p-dual-m2-gap}.
+Since $(n-1)(n+4) > 0$ and $D(n,b,a) > 0$, we have $p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;2) < n$ if and only if $3n + 6 > (b+2)(a+2)$.
+For $(b,a) = (2,3)$, $(b+2)(a+2) = 20$, so $3n + 6 > 20 \iff n \ge 5$; at $n = 5$, $D(5,2,3) = 43$ and $p_{\mathrm{dual}}^{\mathrm{loc}}(5,2,3;2) = \frac{7(3 \cdot 20 + 27)}{3 \cdot 43} = \frac{203}{43} < 5$.
+
+\medskip
+\noindent\textbf{Part (b).}
+Direct exact evaluation of \eqref{eq:mu-formula} and \eqref{eq:p-dual-loc} for $(b,a) = (2,3)$ yields the following transitions.
+At $n = 8$, $p_{\mathrm{dual}}^{\mathrm{loc}}(8,2,3;2) = p_{\mathrm{dual}}^{\mathrm{loc}}(8,2,3;3) = 26/5$.
+At $n = 9$, $p_{\mathrm{dual}}^{\mathrm{loc}}(9,2,3;2) = 1969/369$ while $p_{\mathrm{dual}}^{\mathrm{loc}}(9,2,3;3) = 4433/849$, and cross-multiplication confirms $4433 \cdot 10 = 44330 < 44997 = 53 \cdot 849$ and $53 \cdot 369 = 19557 < 19690 = 1969 \cdot 10$.
+At $n = 20$, $p_{\mathrm{dual}}^{\mathrm{loc}}(20,2,3;4) = 40196/7421 < 3740/681 = p_{\mathrm{dual}}^{\mathrm{loc}}(20,2,3;3)$, and at $n = 40$, $p_{\mathrm{dual}}^{\mathrm{loc}}(40,2,3;5) = 14487060/2637937$ strictly improves upon $m = 4$.
+
+\medskip
+\noindent\textbf{Part (c).}
+For fixed $2 \le b < a$ and fixed $m \ge 2$, $\lim_{n \to \infty} \frac{\poch{(n-k)/2}{m}}{\poch{(n-1)/2}{m}} = 1$, so $\lim_{n \to \infty} \mu_{n,k,2m} = \frac{\poch{1/2}{m}}{\poch{k/2}{m}}$.
+Moreover, for every $n > a$ and every $m \ge 2$, $\mu_{n,b,2m} \le \frac{\poch{1/2}{m}}{\poch{b/2}{m}} \le (2m+1)^{-1/2}$ by Theorem~\ref{thm:dual-b1}(a), so $b\mu_{n,b,2m} - a\mu_{n,a,2m} \le b(2m+1)^{-1/2} \to 0$ uniformly in $n$ as $m \to \infty$.
+Hence for all sufficiently large $n$ the infimum over $m \ge 2$ in \eqref{eq:p-dual-loc} is attained inside a finite range $2 \le m \le M_0(b,a)$ independent of $n$, justifying the exchange of $\lim_{n \to \infty}$ and $\inf_{m \ge 2}$ in \eqref{eq:p-dual-inf}.
+
+For $(b,a) = (2,3)$, we have $b\,\frac{\poch{1/2}{m}}{\poch{b/2}{m}} - a\,\frac{\poch{1/2}{m}}{\poch{a/2}{m}} = 2 c_m - \frac{3}{2m+1} =: \delta_m$, where $c_m := \frac{\poch{1/2}{m}}{m!}$.
+Exact evaluation gives $\delta_2 = 3/20$, $\delta_5 = 309/1408$, $\delta_6 = 1467/6656$ (yielding $p_\infty = 1 + \delta_6^{-1} = 8123/1467$), and $\delta_7 = 1121/5120 < \delta_6$.
+We prove $\delta_{m+1} < \delta_m$ for all $m \ge 6$: since $c_{m+1} = \frac{2m+1}{2m+2} c_m$, we have
+\[
+\delta_m - \delta_{m+1} = \frac{c_m}{m+1} - \frac{6}{(2m+1)(2m+3)} > 0
+\iff c_m > \frac{6(m+1)}{(2m+1)(2m+3)}.
+\]
+For $m = 6$, $c_6 = 231/1024 > 42/195 = 14/65$ (since $231 \cdot 65 = 15015 > 14336 = 14 \cdot 1024$).
+For every $m \ge 7$, the elementary telescoping lower bound $c_m^2 = \frac{1}{4}\prod_{j=2}^m \frac{(2j-1)^2}{(2j)^2} > \frac{1}{4}\prod_{j=2}^m \frac{2j-2}{2j} = \frac{1}{4m}$ yields
+\[
+c_m^2 - \left(\frac{6(m+1)}{(2m+1)(2m+3)}\right)^2
+> \frac{16m^4 - 80m^3 - 200m^2 - 96m + 9}{4m(2m+1)^2(2m+3)^2} > 0,
+\]
+because setting $m = 7 + u$ ($u \ge 0$) expands the numerator to $16u^4 + 368u^3 + 2824u^2 + 7840u + 513 > 0$.
+Hence $\delta_m$ is uniquely maximized over $m \ge 2$ at $m = 6$, proving $p_{\mathrm{dual}}^\infty(2,3) = 8123/1467$.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:primal}}{Theorem 1.5}: Primal Phase Boundary, Degree-4 Optimality, and \texorpdfstring{$n=10$}{n=10} Stability}
+
+\begin{proof}[Proof of Theorem~\ref{thm:primal}]
+\textbf{Part (a) (Universal Degree-$4$ Unique Optimality).}
+Write $N(m) := (2m-1)(2m+n-1)$ and $\Delta_m(b,a) := b\mu_{n,b,2m} - a\mu_{n,a,2m}$.
+To prove $q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a;m+1) > q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a;m)$ for all $n \ge 3$, $1 \le b < a \le n-1$, and $m \ge 2$, it suffices to show
+\[
+\frac{\Delta_{m+1}(b,a)}{\Delta_m(b,a)} < \frac{N(m+1)}{N(m)} = \frac{(2m+1)(2m+n+1)}{(2m-1)(2m+n-1)}.
+\]
+Since $\Delta_m(b,a) = \sum_{k=b}^{a-1} \Delta_m(k, k+1)$ with every summand strictly positive by \eqref{eq:kmu-dec}, it suffices to prove the termwise inequality for every consecutive pair $(k, k+1)$ with $1 \le k \le n-2$ and every $m \ge 2$:
+\begin{equation}\label{eq:primal-termwise}
+\frac{k\mu_{n,k,2m+2} - (k+1)\mu_{n,k+1,2m+2}}{k\mu_{n,k,2m} - (k+1)\mu_{n,k+1,2m}}
+< \frac{(2m+1)(2m+n+1)}{(2m-1)(2m+n-1)}.
+\end{equation}
+From \eqref{eq:mu-formula}, passing from $m$ to $m+1$ multiplies $k\mu_{n,k,2m}$ by
+\[
+\alpha_k := \frac{(n - k + 2m)(2m+1)}{(k+2m)(n-1+2m)}.
+\]
+Observe that $\alpha_k > \alpha_{k+1} > 0$.
+Setting $r_k(m) := \frac{(k+1)\mu_{n,k+1,2m}}{k\mu_{n,k,2m}} \in (0,1)$, the left-hand side of \eqref{eq:primal-termwise} equals $\frac{\alpha_k - \alpha_{k+1} r_k(m)}{1 - r_k(m)}$, which is a strictly increasing function of $r \in [0,1)$ since $\alpha_k > \alpha_{k+1}$.
+We establish the sharp rational upper bound
+\begin{equation}\label{eq:rk-amgm}
+r_k(m) < \frac{k + m + 1}{k + 2m} \qquad (\forall\, n \ge 3,\; 1 \le k \le n-2,\; m \ge 2).
+\end{equation}
+Indeed, from \eqref{eq:mu-formula},
+\[
+r_k(m) = \left(\prod_{j=0}^{m-1} \frac{n-k-1+2j}{n-k+2j}\right) \left(\prod_{j=1}^{m-1} \frac{k+2j}{k+1+2j}\right)
+< \prod_{j=1}^{m-1} \frac{k+2j}{k+1+2j}.
+\]
+Because $(k+2j)/(k+1+2j) < (k+1+2j)/(k+2+2j)$ for each $j \ge 1$, squaring telescopes to
+\[
+r_k(m)^2 < \prod_{j=1}^{m-1} \frac{k+2j}{k+2+2j} = \frac{k+2}{k+2m}.
+\]
+By the AM-GM inequality $(k+2m)(k+2) \le (k+m+1)^2$ (with difference $(m-1)^2 \ge 1$), we obtain $(k+2m)^2 r_k(m)^2 < (k+m+1)^2$, proving \eqref{eq:rk-amgm}.
+
+Substituting $r_k(m) < r_{\mathrm{ub}} := \frac{k+m+1}{k+2m}$ (note $1 - r_{\mathrm{ub}} = \frac{m-1}{k+2m} > 0$) into the strictly increasing map $r \mapsto \frac{\alpha_k - \alpha_{k+1} r}{1 - r}$ gives
+\[
+\frac{\alpha_k - \alpha_{k+1} r_k(m)}{1 - r_k(m)}
+< \frac{\alpha_k - \alpha_{k+1} r_{\mathrm{ub}}}{1 - r_{\mathrm{ub}}}.
+\]
+A direct algebraic factorization yields the exact universal identity
+\[
+\frac{(2m+1)(2m+n+1)}{(2m-1)(2m+n-1)} - \frac{\alpha_k - \alpha_{k+1} r_{\mathrm{ub}}}{1 - r_{\mathrm{ub}}}
+= \frac{(2m+1)(4m+n)\bigl(k(m-1) - 1\bigr)}{(m-1)(2m-1)(k+2m+1)(2m+n-1)} \ge 0,
+\]
+since $k \ge 1$ and $m \ge 2$ imply $k(m-1) \ge 1$.
+Combining the strict inequality from \eqref{eq:rk-amgm} with this nonnegativity proves \eqref{eq:primal-termwise} and hence \eqref{eq:primal-m2-opt}.
+
+\medskip
+\noindent\textbf{Part (b).}
+Substituting \eqref{eq:diff-mu4} into \eqref{eq:q-prim-loc} at $m = 2$ (where $(2m-1)(2m+n-1) = 3(n+3)$) gives
+\[
+q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a)
+= -1 + \frac{(n+3)(a+2)(b+2)(n+1)}{D(n,b,a)}
+= \frac{(n+2)\bigl((n+2)(b+2)(a+2) - (n+4)\bigr)}{D(n,b,a)}.
+\]
+Subtracting from $n$ gives the exact polynomial identity
+\[
+D(n,b,a)\bigl(n - q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a)\bigr)
+= (n+1)(n+4)\bigl(n - ((b+2)(a+2) - 2)\bigr),
+\]
+proving \eqref{eq:q-prim-m2-gap}.
+Thus $q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a) < n$ if and only if $n > (b+2)(a+2) - 2$, in which case Theorem~\ref{thm:spectral}(c) produces origin-symmetric $C^\infty_+$ convex counterexamples to Conjecture 1.6 for every $p \in [-n, -q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a))$.
+As $n \to \infty$ with $b,a$ fixed, $D(n,b,a) = n^2 + 6n + O(1)$ and the numerator of \eqref{eq:q-prim-m2} is $((b+2)(a+2)-1)n^2 + O(n)$, so $-q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a) \to 1 - (b+2)(a+2)$.
+
+\medskip
+\noindent\textbf{Part (c) (Exact Boundary Analysis at $n = 10$).}
+At $n = 10$, let $h_t(r) = 1 + t P_4^{(10)}(r)$, where $P_4^{(10)}(r) = \frac{168 r^4 - 72 r^2 + 3}{99}$.
+For any zonal body $K_t$ with support function $h_t(|u_1|)$, the $1$-dimensional projection onto $\R u$ has normalized width $v_1(r) = h_t(r)$ with $r = |u_1|$ satisfying $r^2 \sim \mathrm{Beta}(\frac{1}{2}, \frac{9}{2})$, and the $2$-dimensional projection onto $S \in \Grass(10,2)$ depends only on $r = \|P_S e_1\|_2$ ($r^2 \sim \mathrm{Beta}(1, 4)$), with normalized area
+\[
+v_2(r) = \frac{2}{\pi}\int_0^{\pi/2} \Bigl(h_t(r\cos\theta)^2 - r^2 \sin^2\theta\, h_t'(r\cos\theta)^2\Bigr)\,d\theta.
+\]
+Since $h_t(r)$ is a polynomial in $r^2$ of degree $2$, $v_2(r)$ is an exact polynomial in $(t, r^2)$ obtained by substituting the exact trigonometric moments $\frac{2}{\pi}\int_0^{\pi/2}\cos^{2j}\theta\,d\theta = \frac{(2j-1)!!}{(2j)!!}$.
+Expanding $v_1(r)^{-10}$ and $v_2(r)^{-10}$ through $O(t^4)$ and integrating termwise via the exact Beta moments $\mathbb{E}_1[r^{2j}] = \prod_{s=0}^{j-1}\frac{1+2s}{10+2s}$ and $\mathbb{E}_2[r^{2j}] = \prod_{s=0}^{j-1}\frac{2+2s}{10+2s}$ gives
+\[
+\frac{1}{2}\log I_2^{\mathrm{pr}}(K_t) - \log I_1^{\mathrm{pr}}(K_t) = \frac{46621}{12649824}\,t^4 + O(t^5),
+\]
+with both the $t^2$ and $t^3$ terms vanishing identically.
+Repeating the exact symbolic expansion for $h_{t,s}(r) = 1 + t P_4^{(10)}(r) + s t^2 P_6^{(10)}(r)$ yields the quartic coefficient
+\[
+\frac{16}{5577}s^2 + \frac{512}{155727}s + \frac{46621}{12649824},
+\]
+whose discriminant is strictly negative (minimum value $\approx 2.7435 \times 10^{-3} > 0$), confirming strict local quartic stability along the degree-$4$ and coupled degree-$(4,6)$ zonal modes at $n = 10$.
+\end{proof}
+
+\section{Exact Numerical Benchmarks and Formal Verification}
+
+Table~\ref{tab:benchmarks} records exact rational thresholds and degree transitions across dimensions $n = 3,\dots,40$ and $n \to \infty$, all verified independently across five layers in the companion open-source repository:
+\begin{center}
+\url{https://github.com/lluiseriksson/affine-quermassintegral-phase-transitions-lean4}
+\end{center}
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+\item \textbf{Zero-float verifier} (\texttt{verify/\allowbreak verify\_zero\_float.py}): AST-audited with $(0,0,0)$ float literals, float calls, and floating-point imports. Using exact rational arithmetic (\texttt{Fraction} and \texttt{sympy.\allowbreak Rational}), it checks Theorems~\ref{thm:spectral} through \ref{thm:primal}, all antiderivative identities, the $n=4, \varepsilon=1/50$ rational certificate, and the exact $n=10$ quartic coefficient $46621/12649824$.
+\item \textbf{60-digit high-precision verifier} (\texttt{verify/hp\_check.py}): independently checks \eqref{eq:mu-integral} against \eqref{eq:mu-formula} to $< 10^{-50}$ and directly integrates explicit finite-$t$ strictly convex bodies $C_t$ and $K_t$, certifying meridian strict convexity and strict violations at $(n=3,b=1,a=2,p=5/2)$, $(n=4,b=1,a=3,p=7/2)$, $(n=5,b=2,a=3,p=5)$, the degree-$4$-versus-degree-$6$ transition at $(n=9,b=2,a=3,p=53/10)$, and primal $(n=11,b=1,a=2,p=-21/2)$.
+\item \textbf{Adversarial test suite} (\texttt{tests/test\_suite.py}): runs under \texttt{pytest -W error}, including negative controls confirming affine invariance at $m=1$, validity of Gardner's inequality for $p \le a$, primal local stability for $n \le 10$, and digit-by-digit consistency between \texttt{paper/main.tex} and \texttt{verify/verify\_zero\_float.py}.
+\item \textbf{Pure-Init Lean 4.36.0 formalization} (\texttt{lean/\allowbreak AffineQuermass/}): avoids \texttt{sorry}, \texttt{admit}, and \texttt{native\_decide}, restricts axioms to $\{\texttt{propext}, \texttt{Quot.sound}\}$, and compiles under \texttt{-DwarningAsError=true}. It machine-checks 14 universal and witness theorems covering affine invariance, strict monotonicity $k\mu_{n,k,2m} > (k+1)\mu_{n,k+1,2m}$, the Wallis telescoping bound $\mu_{n,a,2m}^2(2m+1) < 1$, the primal and dual degree-$4$ gap identities, the AM-GM and positive-polynomial certificates for universal primal $m=2$ optimality, the $n=9$ degree transition, the $n=4, \varepsilon=1/50$ rational violation, and the multi-ellipsoid collapse exponent $M^b < M^a$.
+\item \textbf{Typesetting and continuous integration}: the manuscript compiles cleanly with zero warnings, and all five layers are continuously executed in GitHub Actions CI.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcclcc@{}}
+\toprule
+\multicolumn{3}{c}{Dual \eqref{eq:dual-conj}: $p_{\mathrm{dual}}^{\mathrm{loc}}(n,b,a;m^*)$} &
+\multicolumn{3}{c}{Primal \eqref{eq:primal-conj}: $q_{\mathrm{prim}}^{\mathrm{loc}}(n,b,a)$ ($m^*=2$)} \\
+\cmidrule(r){1-3} \cmidrule(l){4-6}
+$(n,b,a)$ & $m^*$ & Exact $p_{\mathrm{dual}}^{\mathrm{loc}}$ (approx.) & $(n,b,a)$ & Exact $q_{\mathrm{prim}}^{\mathrm{loc}}$ & Gap $n - q_{\mathrm{prim}}^{\mathrm{loc}}$ \\
+\midrule
+$(3,1,2)$ & $\infty$ & $2$ (at $m=2$: $55/23$) & $(10,1,2)$ & $10$ & $0$ \\
+$(4,1,3)$ & $\infty$ & $3$ (at $m=2$: $36/11$) & $(11,1,2)$ & $611/61$ ($10.0164$) & $60/61$ \\
+$(5,2,3)$ & $2$ & $203/43$ ($4.7209 < 5$) & $(12,1,2)$ & $532/53$ ($10.0377$) & $104/53$ \\
+$(8,2,3)$ & $2,3$ & $26/5$ ($5.2000$, tie) & $(14,1,3)$ & $1184/91$ ($13.0110$) & $90/91$ \\
+$(9,2,3)$ & $3$ & $4433/849$ ($5.2214$) & $(15,1,3)$ & $1003/77$ ($13.0260$) & $152/77$ \\
+$(20,2,3)$ & $4$ & $40196/7421$ ($5.4165$) & $(18,2,3)$ & $18$ & $0$ \\
+$(40,2,3)$ & $5$ & $14487060/2637937$ ($5.4918$) & $(19,2,3)$ & $8337/463$ ($18.0065$) & $460/463$ \\
+$(\infty,2,3)$ & $6$ & $8123/1467$ ($5.5372$) & $(\infty,1,2)$ & $11$ & $\infty$ \\
+$(\infty,2,4)$ & $4$ & $149/21$ ($7.0952$) & $(\infty,1,3)$ & $14$ & $\infty$ \\
+$(\infty,3,4)$ & $3$ & $125/13$ ($9.6154$) & $(\infty,2,3)$ & $19$ & $\infty$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational local critical exponents for Gardner's dual inequality \eqref{eq:dual-conj} and Milman and Yehudayoff's primal inequality \eqref{eq:primal-conj}. Note the degree transitions $m^* = 2 \to 3 \to 4 \to 5 \to 6$ in the dual problem versus universal $m^* = 2$ optimality in the primal problem.}
+\label{tab:benchmarks}
+\end{table}
+
+\begin{thebibliography}{10}
+
+\bibitem{AndrewsAskeyRoy1999}
+G.~E. Andrews, R.~Askey, and R.~Roy,
+\emph{Special Functions},
+Encyclopedia of Mathematics and its Applications, Vol.~71,
+Cambridge University Press, Cambridge, 1999.
+
+\bibitem{ChenLiWang2026}
+S.~Chen, Y.~Li, and X.~Wang,
+\emph{On the monotonicity of affine quermassintegrals},
+Preprint, arXiv:2604.26828v3, May 2026.
+
+\bibitem{DLMF}
+NIST Digital Library of Mathematical Functions,
+Release 1.2, \url{https://dlmf.nist.gov/}.
+
+\bibitem{Gardner2006}
+R.~J. Gardner,
+\emph{Geometric Tomography},
+2nd ed., Encyclopedia of Mathematics and its Applications, Vol.~58,
+Cambridge University Press, New York, 2006.
+
+\bibitem{Gardner2007}
+R.~J. Gardner,
+\emph{The dual Brunn-Minkowski theory for bounded Borel sets: Dual affine quermassintegrals and inequalities},
+Advances in Mathematics \textbf{216} (2007), no.~1, 358-386.
+
+\bibitem{GardnerUpdate2026}
+R.~J. Gardner,
+\emph{Corrections and Update to Geometric Tomography, Second Edition (Version 3.0)},
+Western Washington University, 2026,
+\url{https://faculty.gardner.wwu.edu/research.html}.
+
+\bibitem{Grinberg1991}
+E.~L. Grinberg,
+\emph{Isoperimetric inequalities and identities for $k$-dimensional cross-sections of convex bodies},
+Mathematische Annalen \textbf{291} (1991), 75-86.
+
+\bibitem{Lutwak1988}
+E.~Lutwak,
+\emph{Inequalities for Hadwiger's harmonic quermassintegrals},
+Mathematische Annalen \textbf{280} (1988), 165-175.
+
+\bibitem{MilmanYehudayoff2023}
+E.~Milman and A.~Yehudayoff,
+\emph{Sharp isoperimetric inequalities for affine quermassintegrals},
+Journal of the American Mathematical Society \textbf{36} (2023), no.~4, 1061-1101.
+
+\bibitem{Muirhead1982}
+R.~J. Muirhead,
+\emph{Aspects of Multivariate Statistical Theory},
+John Wiley \& Sons, New York, 1982.
+
+\bibitem{Schneider2014}
+R.~Schneider,
+\emph{Convex Bodies: The Brunn-Minkowski Theory},
+2nd expanded ed., Encyclopedia of Mathematics and its Applications, Vol.~151,
+Cambridge University Press, Cambridge, 2014.
+
+\end{thebibliography}
+
+\end{document}
