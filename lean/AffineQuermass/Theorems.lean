@@ -3,7 +3,7 @@ import AffineQuermass.Basic
 /-!
 # Universal All-Dimension Theorems for Dual and Primal L_p-Moment Affine Quermassintegrals
 
-Machine-checked in pure `Init` Lean 4.36.0 (zero Mathlib, zero `sorry`, zero `native_decide`).
+Machine-checked in pure `Init` Lean 4.36.0 (zero Mathlib, kernel-checked proofs only).
 -/
 
 namespace AffineQuermass
