@@ -14,3 +14,9 @@ import AffineQuermass.Theorems
 #print axioms AffineQuermass.dual_transition_n9_exact_mu
 #print axioms AffineQuermass.star_body_n4_eps50_violation
 #print axioms AffineQuermass.multi_ellipsoid_collapse_all_M
+#print axioms AffineQuermass.odd_harmonic_dual_favorable
+#print axioms AffineQuermass.odd_harmonic_primal_favorable
+#print axioms AffineQuermass.dual_inf_24_tie_and_monotone
+#print axioms AffineQuermass.critical_cubic_primal_zero_iff_10
+#print axioms AffineQuermass.critical_boundary_cubic_witnesses
+#print axioms AffineQuermass.n10_allmode_quartic_schur_identity

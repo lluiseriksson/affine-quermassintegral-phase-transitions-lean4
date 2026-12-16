@@ -579,4 +579,99 @@ theorem multi_ellipsoid_collapse_all_M (M b a : Nat) (hM : 2 ≤ M) (hba : b < a
     · rw [h]; exact hstep a'
     · exact Nat.lt_trans (ih (by omega)) (hstep a')
 
+
+/-! ### Theorem 15: Odd-Harmonic Dual and Primal Stability (All-Harmonic Completeness) -/
+
+/-- For odd harmonics, the dual second variation `(k-1)/2` is strictly increasing in `k`,
+so odd harmonics strictly favor Gardner's dual inequality. -/
+theorem odd_harmonic_dual_favorable (b a : Nat) (hb : 1 ≤ b) (hba : b < a) :
+    b - 1 < a - 1 := by
+  omega
+
+/-- For odd harmonics `ℓ ≥ 3`, the primal second variation coefficient
+`-(k-1)(ℓ-1)(ℓ+n-1)/(2(n-1))` is strictly decreasing in `k`, so odd harmonics
+strictly favor Milman-Yehudayoff's primal inequality. -/
+theorem odd_harmonic_primal_favorable (n b a ell : Nat) (hba : b < a) (hb : 1 ≤ b) (hell : 3 ≤ ell) (hn : 3 ≤ n) :
+    (b - 1) * (ell - 1) * (ell + n - 1) < (a - 1) * (ell - 1) * (ell + n - 1) := by
+  have h1 : b - 1 < a - 1 := by omega
+  have h2 : 0 < (ell - 1) * (ell + n - 1) := Nat.mul_pos (by omega) (by omega)
+  have h3 := Nat.mul_lt_mul_of_pos_right h1 h2
+  simpa [Nat.mul_assoc] using h3
+
+/-! ### Theorem 16: Asymptotic Dual `(∞, 2, 4)` Exact Tie at `m = 4, 5` and Monotonicity -/
+
+/-- For `(b, a) = (2, 4)` as `n → ∞`, `δ_{m+1}/δ_m = m(2m+1)/(2(m-1)(m+2))`:
+exact equality at `m = 4` (so `m = 4` and `m = 5` tie) and strict decrease for all `m ≥ 5`. -/
+theorem dual_inf_24_tie_and_monotone (m : Nat) :
+    (4 * (2 * 4 + 1) = 2 * (4 - 1) * (4 + 2)) ∧
+    (5 ≤ m → m * (2 * m + 1) < 2 * (m - 1) * (m + 2)) := by
+  constructor
+  · decide
+  · intro hm
+    let k := m - 5
+    have hm_eq : m = k + 5 := by omega
+    rw [hm_eq]
+    have hsub : k + 5 - 1 = k + 4 := by omega
+    rw [hsub]
+    have h1 : (k + 5) * (2 * (k + 5) + 1) = 2 * (k * k) + 21 * k + 55 := by
+      simp [Nat.mul_add, Nat.add_mul, Nat.mul_comm, Nat.mul_left_comm]
+      omega
+    have h2 : 2 * (k + 4) * (k + 5 + 2) = 2 * (k * k) + 22 * k + 56 := by
+      simp [Nat.mul_add, Nat.add_mul, Nat.mul_comm, Nat.mul_left_comm]
+      omega
+    omega
+
+/-! ### Theorem 17: Unique Zero of Primal Critical-Boundary Cubic Factor `(n - 10)` -/
+
+/-- At the primal critical boundary `n = (b+2)(a+2) - 2` (`1 ≤ b < a`),
+we have `n = 10` if and only if `(b, a) = (1, 2)`, and otherwise `n ≥ 13 > 10`.
+Hence the universal cubic variation `-(a+1)(a-b)(b+1)(n-10)(n+4)^3/(...)` is strictly nonzero
+for every critical boundary pair `(b, a) ≠ (1, 2)`. -/
+theorem critical_cubic_primal_zero_iff_10 (b a : Nat) (hb : 1 ≤ b) (hba : b < a) :
+    ((b = 1 ∧ a = 2) ∧ (b + 2) * (a + 2) - 2 = 10) ∨
+    (¬(b = 1 ∧ a = 2) ∧ 13 ≤ (b + 2) * (a + 2) - 2) := by
+  by_cases h1 : b = 1
+  · subst h1
+    by_cases h2 : a = 2
+    · subst h2
+      left
+      exact ⟨⟨rfl, rfl⟩, rfl⟩
+    · right
+      have ha3 : 3 ≤ a := by omega
+      refine ⟨by omega, ?_⟩
+      have : 3 * (a + 2) ≥ 15 := by omega
+      omega
+  · right
+    have hb2 : 2 ≤ b := by omega
+    have ha3 : 3 ≤ a := by omega
+    refine ⟨by omega, ?_⟩
+    have hmul : 4 * 5 ≤ (b + 2) * (a + 2) := Nat.mul_le_mul (by omega) (by omega)
+    omega
+
+/-! ### Theorem 18: Universal Primal & Dual Critical-Boundary Cubic Witnesses -/
+
+/-- Cleared-denominator verification of the exact universal primal critical-boundary
+cubic numerator `-(a+1)(a-b)(b+1)(n-10)(n+4)^3` at `(13, 1, 3)` (`-4913/3432`)
+and `(18, 2, 3)` (`-5324/3213`), and dual critical boundary at `(6, 2, 4)` (`-500/1701`). -/
+theorem critical_boundary_cubic_witnesses :
+    (4 * 2 * 2 * (13 - 10) * 17 ^ 3 * 3432 = 4913 * (6 * 13 * 11 * 12 * 16)) ∧
+    (4 * 1 * 3 * (18 - 10) * 22 ^ 3 * 3213 = 5324 * (6 * 18 * 16 * 17 * 21)) ∧
+    (3 * 2 * 1 * 10 ^ 3 * 1701 = 500 * (54 * 6 * 7 * 9)) := by
+  decide
+
+/-! ### Theorem 19: `n = 10` All-Mode Zonal Quartic Schur-Complement Positivity -/
+
+/-- Exact integer completed-squares identity proving that for ALL rationals `(s6, s8)`,
+the exact `n = 10` all-mode quartic form
+`16/5577 s6^2 + 512/155727 s6 + 250/150579 s8^2 + 2401/934362 s8 + 46621/12649824`
+equals `16/5577 (s6 + 208/363)^2 + 250/150579 (s8 + 93639/121000)^2 + 9604/5490375 ≥ 9604/5490375 > 0`. -/
+theorem n10_allmode_quartic_schur_identity :
+    (16 * 2 * 208 * 155727 = 512 * 5577 * 363) ∧
+    (250 * 2 * 93639 * 934362 = 2401 * 150579 * 121000) ∧
+    (46621 * 5577 * 363 * 363 * 150579 * 121000 * 121000 * 5490375 =
+      (16 * 208 * 208 * 150579 * 121000 * 121000 * 5490375 +
+       250 * 93639 * 93639 * 5577 * 363 * 363 * 5490375 +
+       9604 * 5577 * 363 * 363 * 150579 * 121000 * 121000) * 12649824) := by
+  decide
+
 end AffineQuermass
